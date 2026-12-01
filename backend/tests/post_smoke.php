@@ -18,6 +18,11 @@ if (!in_array($host, ['localhost', '127.0.0.1', '::1'], true)) {
 $userIds = [];
 $postIds = [];
 
+// Feed ids limited to posts this test created, in feed order, so real posts in a dev DB do not break exact checks.
+function ownFeedIds(array $feed, array $postIds) {
+    return array_values(array_filter(array_column($feed, 'id'), static fn($id) => in_array($id, $postIds, true)));
+}
+
 try {
     $registered = registerUser($baseUrl);
     $token = $registered['token'];
@@ -110,19 +115,19 @@ try {
 
     [$status, $feed] = request('GET', $baseUrl . '/posts?category=contest', null, $otherToken);
     check($status === 200, 'Category filter did not return 200');
-    check(array_column($feed, 'id') === [(int)$created['id']], 'Category filter differs');
+    check(ownFeedIds($feed, $postIds) === [(int)$created['id']], 'Category filter differs');
 
     [$status, $feed] = request('GET', $baseUrl . '/posts?skill=4', null, $otherToken);
     check($status === 200, 'Skill filter did not return 200');
-    check(array_column($feed, 'id') === [(int)$second['id']], 'Skill filter differs');
+    check(ownFeedIds($feed, $postIds) === [(int)$second['id']], 'Skill filter differs');
 
     [$status, $feed] = request('GET', $baseUrl . '/posts?skill=3&skill=5', null, $otherToken);
     check($status === 200, 'Repeated skill filter did not return 200');
-    check(array_column($feed, 'id') === [(int)$created['id']], 'Repeated skill filter differs');
+    check(ownFeedIds($feed, $postIds) === [(int)$created['id']], 'Repeated skill filter differs');
 
     [$status, $feed] = request('GET', $baseUrl . '/posts?' . http_build_query(['q' => 'โปรเจกต์ส่วนตัว']), null, $otherToken);
     check($status === 200, 'Keyword filter did not return 200');
-    check(array_column($feed, 'id') === [(int)$second['id']], 'Keyword filter differs');
+    check(ownFeedIds($feed, $postIds) === [(int)$second['id']], 'Keyword filter differs');
 
     [$status, $feed] = request('GET', $baseUrl . '/posts?' . http_build_query(['q' => 'ไม่มีข้อความนี้']), null, $otherToken);
     check($status === 200, 'Empty keyword filter did not return 200');
