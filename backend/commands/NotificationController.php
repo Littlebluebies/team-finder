@@ -29,6 +29,9 @@ class NotificationController extends Controller
             ->with(['application.post', 'application.applicant', 'user'])
             ->where(['<', 'attempts', 5])
             ->andWhere(['>', 'created_at', date('Y-m-d H:i:s', time() - 7 * 86400)])
+            // Leave fresh rows to the request that created them; retrying them at the same
+            // time sends the same LINE/email twice.
+            ->andWhere(['<', 'created_at', date('Y-m-d H:i:s', time() - 120)])
             ->andWhere(['or', ['email_sent_at' => null], ['line_sent_at' => null]])
             ->orderBy(['notification.id' => SORT_ASC])
             ->limit((int)$this->limit)
