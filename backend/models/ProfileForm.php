@@ -25,8 +25,10 @@ class ProfileForm extends Model
             [['display_name', 'faculty', 'major', 'line_id'], 'filter', 'filter' => $trim],
             [['display_name', 'faculty', 'major', 'year', 'line_id', 'skill_ids'], 'required'],
             ['display_name', 'string', 'max' => 100],
-            [['faculty', 'major'], 'string', 'max' => 150],
-            ['year', 'integer', 'min' => 1, 'max' => 8],
+            ['faculty', 'in', 'range' => require Yii::getAlias('@app/config/faculties.php'), 'message' => 'Select a faculty from the list.'],
+            ['major', 'string', 'max' => 150],
+            // 5 = ปี 5 ขึ้นไป
+            ['year', 'integer', 'min' => 1, 'max' => 5],
             ['line_id', 'string', 'max' => 50],
             ['bio', 'string', 'max' => 2000],
             ['skill_ids', 'validateSkills', 'skipOnEmpty' => false],

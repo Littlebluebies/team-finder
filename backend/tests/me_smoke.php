@@ -43,7 +43,7 @@ try {
     // 200: update profile and replace skills in one transaction.
     [$status, $updated] = request('PUT', $baseUrl . '/me', [
         'display_name' => 'Updated Name',
-        'faculty' => 'Updated Faculty',
+        'faculty' => 'คณะวิศวกรรมศาสตร์',
         'major' => 'Updated Major',
         'year' => 4,
         'line_id' => 'updated.line',
@@ -53,6 +53,7 @@ try {
     check($status === 200, 'PUT /me did not return 200: ' . json_encode($updated));
     check($updated['display_name'] === 'Updated Name', 'PUT /me display_name differs');
     check((int)$updated['year'] === 4, 'PUT /me year differs');
+    check($updated['faculty'] === 'คณะวิศวกรรมศาสตร์', 'PUT /me faculty differs');
     check($updated['line_id'] === 'updated.line', 'PUT /me line_id differs');
     check($updated['bio'] === 'hello bio', 'PUT /me bio differs');
     check(array_column($updated['skills'], 'id') === [3, 4], 'PUT /me skills differ');
@@ -64,24 +65,39 @@ try {
 
     // 422: validation failures.
     [$status, $errors] = request('PUT', $baseUrl . '/me', [
-        'display_name' => 'x', 'faculty' => 'f', 'major' => 'm',
+        'display_name' => 'x', 'faculty' => 'คณะเทคโนโลยีสื่อสารมวลชน', 'major' => 'm',
         'year' => 0, 'line_id' => 'l', 'skill_ids' => [1],
     ], $token);
     check($status === 422, 'Invalid year did not return 422');
     check(in_array('year', array_column($errors, 'field'), true), 'Year error missing');
 
     [$status, $errors] = request('PUT', $baseUrl . '/me', [
-        'faculty' => 'f', 'major' => 'm', 'year' => 2, 'line_id' => 'l', 'skill_ids' => [1],
+        'faculty' => 'คณะเทคโนโลยีสื่อสารมวลชน', 'major' => 'm', 'year' => 2, 'line_id' => 'l', 'skill_ids' => [1],
     ], $token);
     check($status === 422, 'Missing display_name did not return 422');
     check(in_array('display_name', array_column($errors, 'field'), true), 'display_name error missing');
 
     [$status, $errors] = request('PUT', $baseUrl . '/me', [
-        'display_name' => 'x', 'faculty' => 'f', 'major' => 'm',
+        'display_name' => 'x', 'faculty' => 'คณะเทคโนโลยีสื่อสารมวลชน', 'major' => 'm',
         'year' => 2, 'line_id' => 'l', 'skill_ids' => [999999],
     ], $token);
     check($status === 422, 'Unknown skill did not return 422');
     check(in_array('skill_ids', array_column($errors, 'field'), true), 'skill_ids error missing');
+
+    // 422: faculty must come from the RMUTT list; year stops at 5 (ปี 5 ขึ้นไป).
+    [$status, $errors] = request('PUT', $baseUrl . '/me', [
+        'display_name' => 'x', 'faculty' => 'Updated Faculty', 'major' => 'm',
+        'year' => 2, 'line_id' => 'l', 'skill_ids' => [1],
+    ], $token);
+    check($status === 422, 'Unknown faculty did not return 422');
+    check(in_array('faculty', array_column($errors, 'field'), true), 'faculty error missing');
+
+    [$status, $errors] = request('PUT', $baseUrl . '/me', [
+        'display_name' => 'x', 'faculty' => 'คณะเทคโนโลยีสื่อสารมวลชน', 'major' => 'm',
+        'year' => 6, 'line_id' => 'l', 'skill_ids' => [1],
+    ], $token);
+    check($status === 422, 'Year 6 did not return 422');
+    check(in_array('year', array_column($errors, 'field'), true), 'Year 6 error missing');
 
     [$status] = request('PUT', $baseUrl . '/me', '{broken-json', $token);
     check($status === 400, 'Malformed profile JSON did not return 400');

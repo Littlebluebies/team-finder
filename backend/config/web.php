@@ -42,6 +42,7 @@ return [
                 'POST api/auth/login' => 'auth/login',
                 'POST api/auth/logout' => 'auth/logout',
                 'GET api/skills' => 'skill/index',
+                'GET api/faculties' => 'faculty/index',
                 'POST api/posts' => 'post/create',
                 'GET api/posts' => 'post/index',
                 'GET api/posts/<id:\d+>' => 'post/view',

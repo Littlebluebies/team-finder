@@ -104,24 +104,33 @@ class ApplicationController extends Controller
             $application->addError('status', 'Status must be accepted or rejected.');
             return $application;
         }
-        if ($application->status !== 'pending') {
-            throw new ConflictHttpException('Application has already been processed.');
-        }
 
-        $post = $application->post;
         $transaction = Yii::$app->db->beginTransaction();
         try {
-            $application->status = $status;
-            $application->save(false);
+            // Lock the post row so two accepts for the same post run one after the other.
+            $post = Post::findBySql('SELECT * FROM {{%post}} WHERE id = :id FOR UPDATE', [
+                ':id' => (int)$application->post_id,
+            ])->one();
+            $application->refresh();
+            if ($application->status !== 'pending') {
+                throw new ConflictHttpException('Application has already been processed.');
+            }
 
             if ($status === 'accepted') {
                 $accepted = (int)Application::find()
                     ->where(['post_id' => $post->id, 'status' => 'accepted'])
                     ->count();
                 if ($accepted >= (int)$post->slots) {
-                    $post->status = 'closed';
-                    $post->save(false);
+                    throw new ConflictHttpException('All slots for this post are already filled.');
                 }
+            }
+
+            $application->status = $status;
+            $application->save(false);
+
+            if ($status === 'accepted' && $accepted + 1 >= (int)$post->slots) {
+                $post->status = 'closed';
+                $post->save(false);
             }
 
             $transaction->commit();

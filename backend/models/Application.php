@@ -34,6 +34,9 @@ class Application extends ActiveRecord
         $applicant = [
             'id' => (int)$this->applicant->id,
             'display_name' => $this->applicant->display_name,
+            'faculty' => $this->applicant->faculty,
+            'major' => $this->applicant->major,
+            'year' => (int)$this->applicant->year,
             'skills' => array_map(static function ($skill) {
                 return ['id' => (int)$skill->id, 'name' => $skill->name];
             }, $this->applicant->getSkills()->orderBy(['skill.id' => SORT_ASC])->all()),

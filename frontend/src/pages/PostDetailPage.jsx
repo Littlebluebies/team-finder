@@ -3,7 +3,8 @@ import { Link, useParams } from 'react-router-dom'
 import { closePost, fetchPost } from '../api/posts'
 import { applyToPost, fetchApplications, updateApplication } from '../api/applications'
 import { categoryLabel } from '../api/categories'
-import { getFieldErrors } from '../api/client'
+import { ApiError, getFieldErrors } from '../api/client'
+import { yearLabel } from '../yearLabel'
 import { fetchMyApplications } from '../api/me'
 
 const STATUS_LABELS = {
@@ -100,8 +101,10 @@ export default function PostDetailPage() {
     try {
       await updateApplication(applicationId, status)
       await refresh()
-    } catch {
-      setActionError('อัปเดตใบสมัครไม่สำเร็จ กรุณาลองใหม่')
+    } catch (error) {
+      setActionError(error instanceof ApiError && error.status === 409
+        ? 'รับครบตามจำนวนแล้ว หรือใบสมัครนี้ถูกตอบไปแล้ว'
+        : 'อัปเดตใบสมัครไม่สำเร็จ กรุณาลองใหม่')
     } finally {
       setActing(false)
     }
@@ -172,6 +175,9 @@ export default function PostDetailPage() {
                         <strong>{application.applicant.display_name}</strong>
                         <span className="comment-time">{application.created_at}</span>
                       </div>
+                      <p className="comment-skills">
+                        {application.applicant.faculty} · {application.applicant.major} · {yearLabel(application.applicant.year)}
+                      </p>
                       {application.applicant.skills.length > 0 && (
                         <p className="comment-skills">
                           {application.applicant.skills.map((skill) => skill.name).join(' · ')}

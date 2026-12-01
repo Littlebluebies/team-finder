@@ -137,7 +137,7 @@ npm run build
 
 ## เอกสารเพิ่มเติม
 
-- [`docs/api.md`](docs/api.md) — source of truth ของ request/response/error ทั้ง 20 endpoint
+- [`docs/api.md`](docs/api.md) — source of truth ของ request/response/error ทั้ง 21 endpoint
 - [`docs/deploy.md`](docs/deploy.md) — ขั้นตอน deploy production พร้อม Nginx/PHP-FPM/HTTPS
 - [`docs/handoff.md`](docs/handoff.md) — สิ่งที่ implement แล้ว, ผลตรวจจริง, ข้อจำกัด, งานถัดไป
 

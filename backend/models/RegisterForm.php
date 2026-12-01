@@ -34,8 +34,10 @@ class RegisterForm extends Model
             ['email', 'unique', 'targetClass' => User::class, 'targetAttribute' => 'email'],
             ['password', 'string', 'min' => 8, 'max' => 72],
             ['display_name', 'string', 'max' => 100],
-            [['faculty', 'major'], 'string', 'max' => 150],
-            ['year', 'integer', 'min' => 1, 'max' => 8],
+            ['faculty', 'in', 'range' => require Yii::getAlias('@app/config/faculties.php'), 'message' => 'Select a faculty from the list.'],
+            ['major', 'string', 'max' => 150],
+            // 5 = ปี 5 ขึ้นไป
+            ['year', 'integer', 'min' => 1, 'max' => 5],
             ['line_id', 'string', 'max' => 50],
             ['skill_ids', 'validateSkills', 'skipOnEmpty' => false],
         ];

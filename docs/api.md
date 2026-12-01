@@ -18,6 +18,7 @@ Source of truth สำหรับ API ที่ implement แล้ว หา�
 | POST | `/api/auth/register` | ไม่ต้อง |
 | POST | `/api/auth/login` | ไม่ต้อง |
 | GET | `/api/skills` | ไม่ต้อง |
+| GET | `/api/faculties` | ไม่ต้อง |
 | POST | `/api/posts` | ต้อง (Bearer token) |
 | GET | `/api/posts` | ต้อง (Bearer token) |
 | GET | `/api/posts/{id}` | ต้อง (Bearer token) |
@@ -63,9 +64,9 @@ Endpoint ที่ระบุว่า "ต้อง" ล็อกอินต�
 | `email` | yes | valid email, max 190, trim + lowercase, unique |
 | `password` | yes | 8–72 characters |
 | `display_name` | yes | 1–100 characters after trim |
-| `faculty` | yes | 1–150 characters after trim |
+| `faculty` | yes | ต้องตรงกับชื่อใดชื่อหนึ่งจาก `GET /api/faculties` (12 คณะของ มทร.ธัญบุรี) |
 | `major` | yes | 1–150 characters after trim |
-| `year` | yes | integer 1–8 |
+| `year` | yes | integer 1–5 (`5` = ปี 5 ขึ้นไป) |
 | `line_id` | yes | 1–50 characters after trim |
 | `skill_ids` | yes | non-empty array of unique positive integers; every id must exist in `skill` |
 
@@ -206,6 +207,19 @@ Token ที่ได้จะต่างจาก token เดิมเสม�
 ```
 
 Seed มีหกรายการนี้เสมอและเรียงตาม `id`
+
+## 3.1 `GET /api/faculties`
+
+ไม่ต้องล็อกอิน คืน 12 คณะของ มทร.ธัญบุรี (จาก `backend/config/faculties.php`) เรียงตามไฟล์นั้น พร้อม `majors` = สาขาที่ผู้ใช้ในคณะนั้นกรอกไว้แล้ว เรียงจากใช้มากสุด สูงสุด 30 รายการ ใช้เป็นคำแนะนำของช่องสาขา (สาขายังพิมพ์อิสระได้)
+
+### Success — `200 OK`
+
+```json
+[
+  { "name": "คณะครุศาสตร์อุตสาหกรรม", "majors": [] },
+  { "name": "คณะเทคโนโลยีสื่อสารมวลชน", "majors": ["สื่อสร้างสรรค์", "การโฆษณาและประชาสัมพันธ์"] }
+]
+```
 
 ## 4. `POST /api/posts`
 
@@ -380,6 +394,9 @@ Seed มีหกรายการนี้เสมอและเรียง
     "applicant": {
       "id": 8,
       "display_name": "สมหญิง ตั้งใจ",
+      "faculty": "คณะวิศวกรรมศาสตร์",
+      "major": "วิศวกรรมคอมพิวเตอร์",
+      "year": 2,
       "skills": [{ "id": 2, "name": "เขียนเว็บ" }],
       "line_id": "somying.t"
     }
@@ -409,14 +426,16 @@ Seed มีหกรายการนี้เสมอและเรียง
 
 response เป็น application object รูปแบบเดียวกับข้อ 7; เมื่อ `accepted` จะมี `applicant.line_id`
 
-เมื่อจำนวนใบสมัคร `accepted` ถึง `post.slots` ระบบจะเปลี่ยน `post.status` เป็น `closed` ใน transaction เดียวกัน
+เมื่อจำนวนใบสมัคร `accepted` ถึง `post.slots` ระบบจะเปลี่ยน `post.status` เป็น `closed` ใน transaction เดียวกัน (lock แถว post ไว้ กันการตอบรับพร้อมกันเกินจำนวน)
+
+ตอบรับได้แม้โพสต์ปิดรับสมัครหรือเลยเดดไลน์แล้ว ตราบใดที่ยังมีที่ว่าง; ปฏิเสธได้เสมอ
 
 ### Errors
 
 - `401` — ขาด header, token ผิด หรือ token หมดอายุ
 - `403` — ผู้เรียกไม่ใช่เจ้าของโพสต์
 - `404` — ไม่มีใบสมัครที่มี id นี้
-- `409 Conflict` — ใบสมัครถูกประมวลผลไปแล้ว (ไม่ใช่ `pending`)
+- `409 Conflict` — ใบสมัครถูกประมวลผลไปแล้ว (ไม่ใช่ `pending`) หรือ `accepted` เต็ม `post.slots` แล้ว
 - `422` — `status` ไม่ใช่ `accepted`/`rejected`
 - `400 Bad Request` — JSON parse ไม่ได้
 
@@ -477,9 +496,9 @@ response เป็น post object รูปแบบเดียวกับข�
 | Field | Required | Rules |
 | --- | --- | --- |
 | `display_name` | yes | 1–100 characters after trim |
-| `faculty` | yes | 1–150 characters after trim |
+| `faculty` | yes | ต้องตรงกับชื่อใดชื่อหนึ่งจาก `GET /api/faculties` (12 คณะของ มทร.ธัญบุรี) |
 | `major` | yes | 1–150 characters after trim |
-| `year` | yes | integer 1–8 |
+| `year` | yes | integer 1–5 (`5` = ปี 5 ขึ้นไป) |
 | `line_id` | yes | 1–50 characters after trim |
 | `bio` | no | string max 2000; ค่าว่างกลายเป็น `null` |
 | `skill_ids` | yes | non-empty array of unique positive integers; every id must exist in `skill` |

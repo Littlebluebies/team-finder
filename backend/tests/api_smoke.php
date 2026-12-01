@@ -20,7 +20,7 @@ $payload = [
     'email' => $email,
     'password' => $password,
     'display_name' => 'API Smoke',
-    'faculty' => 'Test',
+    'faculty' => 'คณะเทคโนโลยีสื่อสารมวลชน',
     'major' => 'Test',
     'year' => 3,
     'line_id' => 'api.smoke',
@@ -29,6 +29,12 @@ $payload = [
 $userId = null;
 
 try {
+    [$status, $faculties] = request('GET', $baseUrl . '/faculties');
+    check($status === 200, 'GET faculties did not return 200');
+    check(count($faculties) === 12, 'GET faculties count differs');
+    check(in_array('คณะเทคโนโลยีสื่อสารมวลชน', array_column($faculties, 'name'), true), 'GET faculties missing MCT');
+    check(is_array($faculties[0]['majors']), 'GET faculties majors is not a list');
+
     [$status, $skills] = request('GET', $baseUrl . '/skills');
     check($status === 200, 'GET skills did not return 200');
     check(array_column($skills, 'name') === [

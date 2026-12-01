@@ -3,6 +3,8 @@ import { useNavigate } from 'react-router-dom'
 import { register } from '../api/auth'
 import { ApiError, getFieldErrors } from '../api/client'
 import { getSkills } from '../api/skills'
+import { getFaculties } from '../api/faculties'
+import StudyFields from '../components/StudyFields'
 import AuthLinks from '../components/AuthLinks'
 
 const initialForm = {
@@ -12,6 +14,7 @@ const initialForm = {
 export default function RegisterPage({ onAuth }) {
   const [form, setForm] = useState(initialForm)
   const [skills, setSkills] = useState([])
+  const [faculties, setFaculties] = useState([])
   const [selectedSkills, setSelectedSkills] = useState([])
   const [fieldErrors, setFieldErrors] = useState({})
   const [message, setMessage] = useState('')
@@ -21,9 +24,13 @@ export default function RegisterPage({ onAuth }) {
 
   useEffect(() => {
     let active = true
-    getSkills()
-      .then((items) => { if (active) setSkills(items) })
-      .catch(() => { if (active) setMessage('โหลดรายการทักษะไม่สำเร็จ กรุณารีเฟรชหน้า') })
+    Promise.all([getSkills(), getFaculties()])
+      .then(([items, facultyItems]) => {
+        if (!active) return
+        setSkills(items)
+        setFaculties(facultyItems)
+      })
+      .catch(() => { if (active) setMessage('โหลดรายการทักษะและคณะไม่สำเร็จ กรุณารีเฟรชหน้า') })
       .finally(() => { if (active) setLoadingSkills(false) })
     return () => { active = false }
   }, [])
@@ -68,8 +75,6 @@ export default function RegisterPage({ onAuth }) {
     ['display_name', 'ชื่อที่แสดง', 'text', 'name'],
     ['email', 'อีเมล', 'email', 'email'],
     ['password', 'รหัสผ่าน (อย่างน้อย 8 ตัวอักษร)', 'password', 'new-password'],
-    ['faculty', 'คณะ', 'text', 'organization'],
-    ['major', 'สาขา', 'text', 'organization-title'],
     ['line_id', 'LINE ID', 'text', 'off'],
   ]
 
@@ -102,21 +107,7 @@ export default function RegisterPage({ onAuth }) {
               {fieldErrors[name] && <small id={`${name}-error`} className="field-error">{fieldErrors[name]}</small>}
             </label>
           ))}
-          <label className="field">
-            <span>ชั้นปี</span>
-            <select
-              id="year"
-              name="year"
-              value={form.year}
-              onChange={update}
-              required
-              aria-invalid={Boolean(fieldErrors.year)}
-              aria-describedby={fieldErrors.year ? 'year-error' : undefined}
-            >
-              {[1, 2, 3, 4, 5, 6, 7, 8].map((year) => <option key={year} value={year}>ปี {year}</option>)}
-            </select>
-            {fieldErrors.year && <small id="year-error" className="field-error">{fieldErrors.year}</small>}
-          </label>
+          <StudyFields form={form} onChange={update} fieldErrors={fieldErrors} faculties={faculties} />
           <p className="privacy-note">LINE ID จะแสดงให้บุคคลที่เกี่ยวข้องเมื่อใบสมัครได้รับการตอบรับเท่านั้น</p>
           <fieldset
             className="skills-fieldset"

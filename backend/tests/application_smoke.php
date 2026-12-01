@@ -112,6 +112,18 @@ try {
     ], $ownerToken);
     check($status === 422, 'Invalid application status did not return 422');
 
+    // Second pending applicant on the same 1-slot post.
+    [$status, $thirdApplication] = request('POST', $baseUrl . "/posts/{$postId}/applications", [
+        'message' => 'ขอสมัครด้วยคน',
+    ], $thirdToken);
+    check($status === 201, 'Third apply did not return 201');
+    $thirdApplicationId = (int)$thirdApplication['id'];
+
+    // Owner sees who is applying: faculty, major and year.
+    [$status, $list] = request('GET', $baseUrl . "/posts/{$postId}/applications", null, $ownerToken);
+    check($list[0]['applicant']['faculty'] === 'คณะเทคโนโลยีสื่อสารมวลชน', 'Applicant faculty missing');
+    check(isset($list[0]['applicant']['major'], $list[0]['applicant']['year']), 'Applicant major/year missing');
+
     // 200: accept; slots=1 means the post closes automatically.
     [$status, $accepted] = request('PATCH', $baseUrl . "/applications/{$applicationId}", [
         'status' => 'accepted',
@@ -129,6 +141,23 @@ try {
     check($detail['status'] === 'closed', 'Post did not close when slots filled');
     check(isset($detail['owner']['line_id']), 'Accepted applicant did not see owner line_id');
     check($detail['viewer_application']['status'] === 'accepted', 'Accepted viewer status differs');
+
+    // 409: the only slot is taken, so a second accept must not go through.
+    [$status] = request('PATCH', $baseUrl . "/applications/{$thirdApplicationId}", [
+        'status' => 'accepted',
+    ], $ownerToken);
+    check($status === 409, 'Accepting beyond slots did not return 409');
+    [$status, $detail] = request('GET', $baseUrl . "/posts/{$postId}", null, $thirdToken);
+    check($detail['viewer_application']['status'] === 'pending', 'Over-accepted application changed status');
+    check(!isset($detail['owner']['line_id']), 'Over-accepted applicant saw owner line_id');
+    [$status, $list] = request('GET', $baseUrl . "/posts/{$postId}/applications", null, $ownerToken);
+    check(count(array_filter($list, static fn($a) => $a['status'] === 'accepted')) === 1, 'More accepted than slots');
+
+    // 200: rejecting the leftover applicant on a full post is still allowed.
+    [$status] = request('PATCH', $baseUrl . "/applications/{$thirdApplicationId}", [
+        'status' => 'rejected',
+    ], $ownerToken);
+    check($status === 200, 'Rejecting on a full post did not return 200');
 
     // 422: closed post rejects new applications.
     [$status] = request('POST', $baseUrl . "/posts/{$postId}/applications", [

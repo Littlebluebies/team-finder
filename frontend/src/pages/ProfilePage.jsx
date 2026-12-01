@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react'
 import { fetchMe, updateMe } from '../api/me'
 import { getSkills } from '../api/skills'
+import { getFaculties } from '../api/faculties'
+import StudyFields from '../components/StudyFields'
 import { ApiError, getFieldErrors } from '../api/client'
 import { getLineAuthorizeUrl, unlinkLine } from '../api/notifications'
 
@@ -12,6 +14,7 @@ export default function ProfilePage() {
   const [form, setForm] = useState(initialForm)
   const [email, setEmail] = useState('')
   const [skills, setSkills] = useState([])
+  const [faculties, setFaculties] = useState([])
   const [selectedSkills, setSelectedSkills] = useState([])
   const [fieldErrors, setFieldErrors] = useState({})
   const [message, setMessage] = useState('')
@@ -25,8 +28,8 @@ export default function ProfilePage() {
 
   useEffect(() => {
     let active = true
-    Promise.all([fetchMe(), getSkills()])
-      .then(([profile, skillItems]) => {
+    Promise.all([fetchMe(), getSkills(), getFaculties()])
+      .then(([profile, skillItems, facultyItems]) => {
         if (!active) return
         setEmail(profile.email)
         setForm({
@@ -41,6 +44,7 @@ export default function ProfilePage() {
         setLineLinked(Boolean(profile.line_linked))
         setLineLinkedAt(profile.line_linked_at || '')
         setSkills(skillItems)
+        setFaculties(facultyItems)
       })
       .catch(() => { if (active) setMessage('โหลดโปรไฟล์ไม่สำเร็จ กรุณารีเฟรชหน้า') })
       .finally(() => { if (active) setLoading(false) })
@@ -136,23 +140,7 @@ export default function ProfilePage() {
             <input name="display_name" value={form.display_name} onChange={update} required maxLength={100} />
             {fieldErrors.display_name && <small className="field-error">{fieldErrors.display_name}</small>}
           </label>
-          <label className="field">
-            <span>คณะ</span>
-            <input name="faculty" value={form.faculty} onChange={update} required maxLength={150} />
-            {fieldErrors.faculty && <small className="field-error">{fieldErrors.faculty}</small>}
-          </label>
-          <label className="field">
-            <span>สาขา</span>
-            <input name="major" value={form.major} onChange={update} required maxLength={150} />
-            {fieldErrors.major && <small className="field-error">{fieldErrors.major}</small>}
-          </label>
-          <label className="field">
-            <span>ชั้นปี</span>
-            <select name="year" value={form.year} onChange={update} required>
-              {[1, 2, 3, 4, 5, 6, 7, 8].map((year) => <option key={year} value={year}>ปี {year}</option>)}
-            </select>
-            {fieldErrors.year && <small className="field-error">{fieldErrors.year}</small>}
-          </label>
+          <StudyFields form={form} onChange={update} fieldErrors={fieldErrors} faculties={faculties} />
           <label className="field">
             <span>LINE ID</span>
             <input name="line_id" value={form.line_id} onChange={update} required maxLength={50} />

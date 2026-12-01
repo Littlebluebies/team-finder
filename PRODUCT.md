@@ -75,7 +75,7 @@ Team Finder ทำให้การหาทีมของนักศึก�
 
 ## Evidence on Hand
 
-- API contract จริง 20 endpoint: `docs/api.md`
+- API contract จริง 21 endpoint: `docs/api.md`
 - สถานะที่ตรวจด้วย browser E2E และ smoke test 6 ชุด: `docs/handoff.md`
 - ผู้ใช้ demo: `demo@teamfinder.local` / `Demo12345`
 - ไม่มีโลโก้ รูปโปรไฟล์ หรือภาพประกอบแบรนด์; ห้ามสร้างคำรับรอง ลูกค้า หรือตัวเลขผลลัพธ์ขึ้นเอง
