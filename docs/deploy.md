@@ -12,19 +12,41 @@ Frontend กับ API อยู่ origin เดียวกัน จึงไ
 ขั้นตอนบน https://railway.app:
 
 1. **New Project → Deploy from GitHub repo** → เลือก repo นี้ (Railway ตรวจ `Dockerfile` อัตโนมัติ)
-2. **Add a database → MySQL** — Railway ฉีด `MYSQLHOST`, `MYSQLPORT`, `MYSQLDATABASE`, `MYSQLUSER`, `MYSQLPASSWORD` ให้ทุก service ใน project
-3. ที่ service เว็บ → **Variables** ใส่:
-   - `APP_URL` = URL ที่ Railway ให้ (เช่น `https://team-finder-production.up.railway.app`) — ต้อง Generate Domain ก่อนจึงจะรู้ค่า
-   - `DRY_RUN=false`
-   - `MAIL_DSN` / `MAIL_FROM` / `MAIL_FROM_NAME` — SMTP ของคุณ
-   - `LINE_CHANNEL_ID` / `LINE_CHANNEL_SECRET` / `LINE_ACCESS_TOKEN` / `LINE_REDIRECT_URI` = `{APP_URL}/line/callback`
-4. **Deploy** — entrypoint จะ migrate schema ให้เอง (database ยังว่าง = ได้ schema ล่าสุดทันที)
-5. LINE Developers Console → LINE Login channel → App settings → เพิ่ม Callback URL `https://{domain}/line/callback`
+2. **+ Create → Database → MySQL** — ตัวแปร `MYSQL*` อยู่ที่ service MySQL เท่านั้น ไม่ถูกส่งให้ service อื่นเอง
+3. ที่ service เว็บ → **Settings → Networking → Generate Domain** แล้วตั้ง target port เป็น **`80`** (nginx ใน container ฟัง 80; ถ้าปล่อยเป็น 8080 จะได้ "Application failed to respond")
+4. ที่ service เว็บ → **Variables → Raw Editor** ใส่ (ไม่ต้องมีเครื่องหมายคำพูด; `MySQL` คือชื่อ service ฐานข้อมูล):
+
+   ```
+   MYSQLHOST=${{MySQL.MYSQLHOST}}
+   MYSQLPORT=${{MySQL.MYSQLPORT}}
+   MYSQLDATABASE=${{MySQL.MYSQLDATABASE}}
+   MYSQLUSER=${{MySQL.MYSQLUSER}}
+   MYSQLPASSWORD=${{MySQL.MYSQLPASSWORD}}
+   APP_URL=https://{domain}
+   DRY_RUN=false
+   MAIL_DSN=smtp://USER:PASSWORD@smtp.example.com:587
+   MAIL_FROM=no-reply@example.com
+   MAIL_FROM_NAME=Team Finder
+   LINE_CHANNEL_ID=...
+   LINE_CHANNEL_SECRET=...
+   LINE_ACCESS_TOKEN=...
+   LINE_REDIRECT_URI=https://{domain}/line/callback
+   ```
+
+   - `LINE_CHANNEL_ID` / `LINE_CHANNEL_SECRET`: channel แบบ **LINE Login** → Basic settings
+   - `LINE_ACCESS_TOKEN`: channel แบบ **Messaging API** ของ OA → Messaging API → Channel access token (long-lived) → Issue
+   - ไม่ได้ใส่ตัวไหน = ใช้ค่า default; LINE ไม่ครบ ปุ่มเชื่อม LINE จะตอบ 503 "LINE login is not configured."
+5. กด **Deploy** — entrypoint จะ migrate schema ให้เอง (log ต้องมี `Migrated up successfully` และ `fpm is running`)
+6. LINE Developers Console:
+   - LINE Login channel → แท็บ **LINE Login** → Callback URL = `https://{domain}/line/callback` (ต้องตรงกับ `LINE_REDIRECT_URI` ทุกตัวอักษร)
+   - LINE Login channel → Basic settings → **Linked LINE Official Account** = OA ของ Messaging API channel (เพื่อให้หน้าเชื่อมบัญชีชวนเพิ่มเพื่อน)
+   - ทั้งสอง channel ต้องอยู่ **provider เดียวกัน** ไม่งั้น user ID ไม่ตรงกันและ push ไม่ถึง
+   - channel สถานะ Developing ใช้ได้เฉพาะ admin/tester — Publish เมื่อเปิดให้คนอื่นใช้
 
 หมายเหตุ:
 
 - secrets ใส่เฉพาะใน Railway Variables — ห้าม commit ทุกกรณี
-- `db.php`/`notifications.php` อ่าน env ก่อน แล้ว fallback เป็นไฟล์ local เดิม — dev ทำงานเหมือนเดิม
+- `db.php`/`notifications.php` ใช้ลำดับ default < env < ไฟล์ local (`*-local.php`) — dev ที่มีไฟล์ local ทำงานเหมือนเดิม; env ที่ว่างหรือไม่ได้ตั้งไม่ทับ default
 - ลบ service หรือ volume ของ Railway = ข้อมูล MySQL หาย — สำรองก่อน (`mysqldump` ผ่าน `railway run`)
 
 ## 1. ติดตั้ง packages
