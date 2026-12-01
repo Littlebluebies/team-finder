@@ -158,6 +158,26 @@ try {
     [$status] = request('POST', $baseUrl . '/posts/' . $expired['id'] . '/applications', ['message' => 'สายแล้ว'], $otherToken);
     check($status === 422, 'Applying to expired post did not return 422');
 
+    // Pagination: 20 per page, newest first, no overlap; past the end is an empty list.
+    $marker = 'paging-' . bin2hex(random_bytes(4));
+    for ($i = 1; $i <= 21; $i++) {
+        $pagePayload = $payload;
+        $pagePayload['title'] = "{$marker} #{$i}";
+        [$status, $pagePost] = request('POST', $baseUrl . '/posts', $pagePayload, $token);
+        check($status === 201, 'Paging setup post did not return 201');
+        $postIds[] = $pagePost['id'];
+    }
+    [$status, $page1] = request('GET', $baseUrl . '/posts?' . http_build_query(['q' => $marker]), null, $otherToken);
+    [$status2, $page2] = request('GET', $baseUrl . '/posts?' . http_build_query(['q' => $marker, 'page' => 2]), null, $otherToken);
+    check($status === 200 && $status2 === 200, 'Paged feed did not return 200');
+    check(count($page1) === 20 && count($page2) === 1, 'Page sizes differ: ' . count($page1) . '/' . count($page2));
+    check($page1[0]['title'] === "{$marker} #21" && $page2[0]['title'] === "{$marker} #1", 'Pages are not newest first');
+    check(array_intersect(array_column($page1, 'id'), array_column($page2, 'id')) === [], 'Pages overlap');
+    [$status, $empty] = request('GET', $baseUrl . '/posts?' . http_build_query(['q' => $marker, 'page' => 3]), null, $otherToken);
+    check($status === 200 && $empty === [], 'Page past the end should be an empty list');
+    [$status, $fallback] = request('GET', $baseUrl . '/posts?' . http_build_query(['q' => $marker, 'page' => 'abc']), null, $otherToken);
+    check($status === 200 && array_column($fallback, 'id') === array_column($page1, 'id'), 'Invalid page should fall back to page 1');
+
     // 422: past deadline and over-long description are refused.
     $badPayload = $payload;
     $badPayload['deadline'] = date('Y-m-d', time() - 86400);

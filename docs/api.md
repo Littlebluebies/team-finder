@@ -290,8 +290,9 @@ Seed มีหกรายการนี้เสมอและเรียง
 | `category` | `course` / `contest` / `personal` | กรองตามประเภท; ค่าอื่นถูกเพิกเฉย |
 | `q` | string | ค้นหาใน `title` และ `description` แบบ `LIKE` |
 | `include_closed` | `1` | รวมโพสต์ที่ปิดแล้วและโพสต์ที่เลย `deadline` |
+| `page` | positive integer (ค่าอื่น = 1) | หน้าละ 20 โพสต์ เรียงใหม่สุดก่อน; หน้าที่เกินจำนวนคืน `[]` ได้ครบ 20 แปลว่าอาจมีหน้าถัดไป |
 
-ค่าเริ่มต้นไม่ส่ง parameter ใด ๆ = เฉพาะโพสต์ `status=open` และ `deadline >= วันนี้`
+ค่าเริ่มต้นไม่ส่ง parameter ใด ๆ = หน้า 1 (20 โพสต์ล่าสุด) เฉพาะโพสต์ `status=open` และ `deadline >= วันนี้`
 
 ### Success — `200 OK`
 

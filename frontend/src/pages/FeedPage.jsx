@@ -5,6 +5,8 @@ import { getSkills } from '../api/skills'
 import { CATEGORIES, categoryLabel } from '../api/categories'
 
 const emptyFilters = { skill: '', category: '', q: '' }
+// Matches PostController::PAGE_SIZE; a full page means there may be more.
+const PAGE_SIZE = 20
 
 export default function FeedPage() {
   const [posts, setPosts] = useState(null)
@@ -13,6 +15,9 @@ export default function FeedPage() {
   const [query, setQuery] = useState(emptyFilters)
   const [message, setMessage] = useState('')
   const [skillError, setSkillError] = useState('')
+  const [page, setPage] = useState(1)
+  const [hasMore, setHasMore] = useState(false)
+  const [loadingMore, setLoadingMore] = useState(false)
 
   useEffect(() => {
     let active = true
@@ -27,10 +32,30 @@ export default function FeedPage() {
   useEffect(() => {
     let active = true
     fetchPosts(query)
-      .then((items) => { if (active) { setPosts(items); setMessage('') } })
+      .then((items) => {
+        if (!active) return
+        setPosts(items)
+        setPage(1)
+        setHasMore(items.length === PAGE_SIZE)
+        setMessage('')
+      })
       .catch(() => { if (active) setMessage('โหลดกระดานหาทีมไม่สำเร็จ กรุณารีเฟรชหน้า') })
     return () => { active = false }
   }, [query])
+
+  async function loadMore() {
+    setLoadingMore(true)
+    try {
+      const items = await fetchPosts({ ...query, page: page + 1 })
+      setPosts((current) => [...current, ...items.filter((item) => !current.some((post) => post.id === item.id))])
+      setPage(page + 1)
+      setHasMore(items.length === PAGE_SIZE)
+    } catch {
+      setMessage('โหลดโพสต์เพิ่มไม่สำเร็จ กรุณาลองใหม่')
+    } finally {
+      setLoadingMore(false)
+    }
+  }
 
   function update(event) {
     setFilters((current) => ({ ...current, [event.target.name]: event.target.value }))
@@ -110,6 +135,13 @@ export default function FeedPage() {
             </li>
           ))}
         </ul>
+      )}
+      {hasMore && (
+        <div className="form-actions">
+          <button className="button secondary" type="button" onClick={loadMore} disabled={loadingMore}>
+            {loadingMore ? 'กำลังโหลด…' : 'โหลดเพิ่ม'}
+          </button>
+        </div>
       )}
     </main>
   )

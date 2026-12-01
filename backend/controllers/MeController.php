@@ -52,16 +52,14 @@ class MeController extends Controller
     {
         $user = Yii::$app->user->getIdentity();
         $posts = Post::find()
-            ->with(['owner', 'skills'])
+            ->with(['owner', 'skills', 'acceptedApplications', 'pendingApplications'])
             ->where(['owner_id' => $user->id])
             ->orderBy(['post.id' => SORT_DESC])
             ->all();
 
         return array_map(static function ($post) use ($user) {
             $data = $post->toApiArray($user);
-            $data['pending_count'] = (int)Application::find()
-                ->where(['post_id' => $post->id, 'status' => 'pending'])
-                ->count();
+            $data['pending_count'] = count($post->pendingApplications);
             return $data;
         }, $posts);
     }

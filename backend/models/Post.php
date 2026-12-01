@@ -19,7 +19,21 @@ class Post extends ActiveRecord
     public function getSkills()
     {
         return $this->hasMany(Skill::class, ['id' => 'skill_id'])
-            ->viaTable('post_skill', ['post_id' => 'id']);
+            ->viaTable('post_skill', ['post_id' => 'id'])
+            ->orderBy(['skill.id' => SORT_ASC]);
+    }
+
+    // Eager-loadable so feeds count per post without one COUNT query per post.
+    public function getAcceptedApplications()
+    {
+        return $this->hasMany(Application::class, ['post_id' => 'id'])
+            ->andOnCondition(['application.status' => 'accepted']);
+    }
+
+    public function getPendingApplications()
+    {
+        return $this->hasMany(Application::class, ['post_id' => 'id'])
+            ->andOnCondition(['application.status' => 'pending']);
     }
 
     public function toApiArray($viewer = null, $includeApplication = false)
@@ -53,9 +67,7 @@ class Post extends ActiveRecord
             'description' => $this->description,
             'category' => $this->category,
             'slots' => (int)$this->slots,
-            'accepted_count' => (int)Application::find()
-                ->where(['post_id' => $this->id, 'status' => 'accepted'])
-                ->count(),
+            'accepted_count' => count($this->acceptedApplications),
             'deadline' => $this->deadline,
             'status' => $status,
             'created_at' => $this->created_at,
@@ -67,7 +79,7 @@ class Post extends ActiveRecord
             'owner' => $owner,
             'skills' => array_map(static function ($skill) {
                 return ['id' => (int)$skill->id, 'name' => $skill->name];
-            }, $this->getSkills()->orderBy(['skill.id' => SORT_ASC])->all()),
+            }, $this->skills),
         ];
     }
 }

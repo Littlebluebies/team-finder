@@ -79,7 +79,7 @@ class ApplicationController extends Controller
         return array_map(static function ($application) {
             return $application->toApiArray($application->status === 'accepted');
         }, Application::find()
-            ->with('applicant')
+            ->with('applicant.skills')
             ->where(['post_id' => $post->id])
             ->orderBy(['application.id' => SORT_ASC])
             ->all());

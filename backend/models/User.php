@@ -53,7 +53,8 @@ class User extends ActiveRecord implements IdentityInterface
     public function getSkills()
     {
         return $this->hasMany(Skill::class, ['id' => 'skill_id'])
-            ->viaTable('user_skill', ['user_id' => 'id']);
+            ->viaTable('user_skill', ['user_id' => 'id'])
+            ->orderBy(['skill.id' => SORT_ASC]);
     }
 
     public function issueAccessToken()

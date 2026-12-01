@@ -54,7 +54,7 @@ Team Finder ทำให้การหาทีมของนักศึก�
 
 ยังไม่ทำในรอบนี้:
 
-- Pagination ของ feed, แก้ไข/ลบโพสต์
+- แก้ไข/ลบโพสต์
 - Chat, admin, รูปโปรไฟล์
 - Email verification, password reset
 - อีเมลแจ้งเตือนบน Railway (plan ปัจจุบันปิด SMTP)

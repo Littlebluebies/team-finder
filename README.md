@@ -31,7 +31,7 @@ Team Finder คือเว็บหาทีมและสมาชิกโ�
 
 สิ่งที่ยังไม่ทำในรอบนี้:
 
-- Pagination ของ feed, แก้ไข/ลบโพสต์
+- แก้ไข/ลบโพสต์
 - Chat, admin, รูปโปรไฟล์
 - Email verification, password reset
 - อีเมลแจ้งเตือนบน Railway: plan Trial/Hobby ปิด SMTP (ดู `docs/deploy.md`); in-app และ LINE ใช้ได้
@@ -115,6 +115,7 @@ php tests/security_smoke.php
 php tests/notification_smoke.php   # ต้องตั้ง dry_run => true
 php tests/config_env_smoke.php     # ไม่ต้องมี DB/server
 php tests/mail_timeout_smoke.php   # ไม่ต้องมี DB/server
+php tests/feed_queries_smoke.php   # ต้องมี DB ไม่ต้องมี server
 ```
 
 `api_smoke.php` รับ `API_URL` ได้ แต่ยอมให้ยิงเฉพาะ host `localhost`, `127.0.0.1`, `::1` เท่านั้น

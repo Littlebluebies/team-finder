@@ -39,7 +39,7 @@ class Application extends ActiveRecord
             'year' => (int)$this->applicant->year,
             'skills' => array_map(static function ($skill) {
                 return ['id' => (int)$skill->id, 'name' => $skill->name];
-            }, $this->applicant->getSkills()->orderBy(['skill.id' => SORT_ASC])->all()),
+            }, $this->applicant->skills),
         ];
         if ($includeLineId) {
             $applicant['line_id'] = $this->applicant->line_id;

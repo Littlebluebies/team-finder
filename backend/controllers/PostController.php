@@ -13,6 +13,8 @@ use yii\web\NotFoundHttpException;
 
 class PostController extends Controller
 {
+    public const PAGE_SIZE = 20;
+
     public $enableCsrfValidation = false;
 
     public function behaviors()
@@ -36,7 +38,7 @@ class PostController extends Controller
     public function actionIndex()
     {
         $request = Yii::$app->request;
-        $query = Post::find()->with(['owner', 'skills']);
+        $query = Post::find()->with(['owner', 'skills', 'acceptedApplications']);
 
         $category = (string)$request->getQueryParam('category', '');
         if (in_array($category, ['course', 'contest', 'personal'], true)) {
@@ -64,9 +66,16 @@ class PostController extends Controller
         }
 
         $viewer = Yii::$app->user->getIdentity();
+        // ponytail: offset paging; switch to keyset (id < last seen id) if the feed reaches thousands of posts.
+        $page = max(1, (int)$request->getQueryParam('page', 1));
+        $posts = $query->orderBy(['post.id' => SORT_DESC])
+            ->limit(self::PAGE_SIZE)
+            ->offset(($page - 1) * self::PAGE_SIZE)
+            ->all();
+
         return array_map(static function ($post) use ($viewer) {
             return $post->toApiArray($viewer);
-        }, $query->orderBy(['post.id' => SORT_DESC])->all());
+        }, $posts);
     }
 
     private function querySkillIds()
