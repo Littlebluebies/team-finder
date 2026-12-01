@@ -1,5 +1,18 @@
 # Team Finder — Handoff (Day 1–5)
 
+## อัปเดตหลัง Day 5 (2026-11-09 – 2026-12-01)
+
+ส่วนนี้แทนที่ข้อมูลที่ขัดกันด้านล่าง (ด้านล่างคือสถานะ ณ Day 5)
+
+- Notification: in-app (`/me/notifications` + badge), อีเมล และ LINE push สำหรับมีผู้สมัคร/ตอบรับ/ปฏิเสธ; เชื่อม LINE ผ่าน LINE Login; retry ด้วย `php yii notification/retry` (ข้ามแถวที่อายุไม่ถึง 2 นาที กันส่งซ้ำกับ request ต้นทาง) — spec/plan: `docs/superpowers/*/2026-11-09-notifications*`
+- Rate limit (auth 5/นาที, อื่น 120/นาที ต่อ IP) และ `POST /api/auth/logout` revoke token ฝั่ง server; API รวม 20 endpoint ใน `docs/api.md`
+- Deploy บน Railway แล้ว (branch `feat/deploy-railway`): `Dockerfile` + `docker/entrypoint.sh` (migrate, php-fpm, retry loop) + `docker/nginx.conf` (`YII_ENV=prod`, client IP จาก `X-Real-IP`) — ขั้นตอนและกับดักทั้งหมดอยู่ใน `docs/deploy.md`
+- ตรวจบน production แล้ว: สมัคร, โพสต์, สมัครเข้าโพสต์, เชื่อม LINE, LINE push ส่งครั้งเดียวพร้อมลิงก์ถูกต้อง
+- อีเมลบน Railway ใช้ไม่ได้ (plan ปิด SMTP) — ไม่ตั้ง `MAIL_DSN`; การส่งอีเมลมี timeout 5 วินาที จึงไม่ทำให้ request ค้าง
+- Smoke tests รันต่อกันได้ (`helpers.php` ล้างตัวนับ rate limit; `post_smoke` ไม่พังเพราะโพสต์จริงใน DB); เพิ่ม `config_env_smoke.php`, `mail_timeout_smoke.php`
+- ข้อจำกัดเดิมที่แก้แล้ว: logout ไม่ revoke token, ไม่มีแจ้งเตือน, ไม่มี rate limit, ยังไม่ deploy
+- ยังเหลือ: topbar ไม่โหลดชื่อหลัง reload, ไม่มี pagination, แก้ไข/ลบโพสต์, ทดสอบกับผู้ใช้จริง 3–5 คน
+
 วันที่ตรวจ: 2026-11-08  
 ขอบเขต: เฉพาะสิ่งที่ implement และตรวจแล้วจริงถึง Day 5
 

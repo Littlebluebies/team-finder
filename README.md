@@ -3,7 +3,7 @@
 Team Finder คือเว็บหาทีมและสมาชิกโปรเจกต์สำหรับนักศึกษา ส่งมอบระบบสมัครสมาชิก เลือกทักษะ เข้าสู่ระบบ กระดานหาทีม และใบสมัครเข้าทีม โดยเชื่อม API จริงทั้งหมด ไม่มี mock
 
 - API contract: [`docs/api.md`](docs/api.md)
-- คู่มือ deploy production (Nginx + PHP-FPM + HTTPS): [`docs/deploy.md`](docs/deploy.md)
+- คู่มือ deploy production (Railway หรือ Nginx + PHP-FPM + HTTPS): [`docs/deploy.md`](docs/deploy.md)
 - สถานะงานที่ตรวจแล้วและข้อจำกัด: [`docs/handoff.md`](docs/handoff.md)
 - Spec ที่อนุมัติ: [`docs/superpowers/specs/2026-11-07-day-1-full-stack-design.md`](docs/superpowers/specs/2026-11-07-day-1-full-stack-design.md)
 - กฎสำหรับผู้พัฒนาต่อ: [`AGENTS.md`](AGENTS.md)
@@ -19,6 +19,10 @@ Team Finder คือเว็บหาทีมและสมาชิกโ�
 - `POST /api/posts`, `GET /api/posts` (กรอง `skill/category/q`), `GET /api/posts/{id}`, `PATCH /api/posts/{id}` (ต้องส่ง Bearer token, 401 เมื่อ token ไม่ถูกต้อง)
 - `POST /api/posts/{id}/applications`, `GET /api/posts/{id}/applications`, `PATCH /api/applications/{id}` (owner เท่านั้นสำหรับ list/update)
 - `GET /api/me`, `PUT /api/me`, `GET /api/me/posts`, `GET /api/me/applications`
+- `POST /api/auth/logout` (revoke token ฝั่ง server)
+- `GET/PATCH /api/notifications`, `GET /api/me/line/authorize-url`, `POST/DELETE /api/me/line` — แจ้งเตือน in-app + อีเมล + LINE
+- Rate limit: auth 5 ครั้ง/นาที, endpoint อื่น 120 ครั้ง/นาที ต่อ IP
+- Deploy บน Railway แล้ว (Docker container เดียว: nginx + php-fpm + frontend)
 - หน้า `/register`, `/login`, กระดานหาทีม (`/`) พร้อมตัวกรอง, หน้าสร้างโพสต์ (`/posts/new`), หน้ารายละเอียดโพสต์ (`/posts/:id`) พร้อมฟอร์มสมัครและเครื่องมือ owner
 - หน้าโปรไฟล์ (`/me`), โพสต์ของฉัน (`/me/posts`), ใบสมัครของฉัน (`/me/applications`)
 - LINE ID ของผู้ใช้อื่นเปิดเผยเฉพาะใบสมัครที่ `accepted` ของโพสต์เดียวกัน
@@ -28,9 +32,9 @@ Team Finder คือเว็บหาทีมและสมาชิกโ�
 สิ่งที่ยังไม่ทำในรอบนี้:
 
 - Pagination ของ feed, แก้ไข/ลบโพสต์
-- Notification, chat, admin, รูปโปรไฟล์
-- Rate limit, email verification, password reset
-- Deploy จริงบน server/domain (มี config ตัวอย่างและคู่มือใน `docs/deploy.md` แล้ว แต่ยังไม่ได้รันบน server จริง)
+- Chat, admin, รูปโปรไฟล์
+- Email verification, password reset
+- อีเมลแจ้งเตือนบน Railway: plan Trial/Hobby ปิด SMTP (ดู `docs/deploy.md`); in-app และ LINE ใช้ได้
 - ทดสอบกับผู้ใช้จริง 3–5 คน
 
 ## สิ่งที่ต้องมี
@@ -107,6 +111,10 @@ php tests/api_smoke.php
 php tests/post_smoke.php
 php tests/application_smoke.php
 php tests/me_smoke.php
+php tests/security_smoke.php
+php tests/notification_smoke.php   # ต้องตั้ง dry_run => true
+php tests/config_env_smoke.php     # ไม่ต้องมี DB/server
+php tests/mail_timeout_smoke.php   # ไม่ต้องมี DB/server
 ```
 
 `api_smoke.php` รับ `API_URL` ได้ แต่ยอมให้ยิงเฉพาะ host `localhost`, `127.0.0.1`, `::1` เท่านั้น
@@ -124,12 +132,12 @@ npm run build
 - ฐานข้อมูลเก็บเฉพาะ SHA-256 hash ใน `user.access_token_hash` และเวลาหมดอายุใน `user.access_token_expires_at`
 - Token มีอายุ 7 วัน (604800 วินาที) นับจากเวลาออก
 - Login สำเร็จทุกครั้งจะออก token ใหม่และแทนที่ token เดิม
-- Logout ใน Day 1 ล้าง token จาก browser (`localStorage` key `team_finder_token`) เท่านั้น ยังไม่มี logout endpoint ฝั่ง server
+- Logout เรียก `POST /api/auth/logout` เพื่อล้าง token ฝั่ง server แล้วล้าง `localStorage` key `team_finder_token`
 - รหัสผ่านเก็บด้วย `Yii::$app->security->generatePasswordHash()` ไม่เก็บ plaintext
 
 ## เอกสารเพิ่มเติม
 
-- [`docs/api.md`](docs/api.md) — source of truth ของ request/response/error ทั้ง 14 endpoint
+- [`docs/api.md`](docs/api.md) — source of truth ของ request/response/error ทั้ง 20 endpoint
 - [`docs/deploy.md`](docs/deploy.md) — ขั้นตอน deploy production พร้อม Nginx/PHP-FPM/HTTPS
 - [`docs/handoff.md`](docs/handoff.md) — สิ่งที่ implement แล้ว, ผลตรวจจริง, ข้อจำกัด, งานถัดไป
 

@@ -24,7 +24,6 @@ Frontend กับ API อยู่ origin เดียวกัน จึงไ
    MYSQLPASSWORD=${{MySQL.MYSQLPASSWORD}}
    APP_URL=https://{domain}
    DRY_RUN=false
-   MAIL_DSN=smtp://USER:PASSWORD@smtp.example.com:587
    MAIL_FROM=no-reply@example.com
    MAIL_FROM_NAME=Team Finder
    LINE_CHANNEL_ID=...
@@ -35,6 +34,7 @@ Frontend กับ API อยู่ origin เดียวกัน จึงไ
 
    - `LINE_CHANNEL_ID` / `LINE_CHANNEL_SECRET`: channel แบบ **LINE Login** → Basic settings
    - `LINE_ACCESS_TOKEN`: channel แบบ **Messaging API** ของ OA → Messaging API → Channel access token (long-lived) → Issue
+   - **ไม่ต้องใส่ `MAIL_DSN`** บน plan Free/Trial/Hobby: Railway ปิด outbound SMTP ทุก port; ถ้าใส่ แต่ละแจ้งเตือนจะรอ connect 5 วินาทีแล้วบันทึก `email_error` (in-app และ LINE ยังทำงาน) — ต้องการอีเมลให้ใช้ plan Pro หรือบริการอีเมลแบบ HTTPS API
    - ไม่ได้ใส่ตัวไหน = ใช้ค่า default; LINE ไม่ครบ ปุ่มเชื่อม LINE จะตอบ 503 "LINE login is not configured."
 5. กด **Deploy** — entrypoint จะ migrate schema ให้เอง (log ต้องมี `Migrated up successfully` และ `fpm is running`)
 6. LINE Developers Console:

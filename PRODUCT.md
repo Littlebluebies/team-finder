@@ -48,13 +48,17 @@ Team Finder ทำให้การหาทีมของนักศึก�
 - สมัครโพสต์, เจ้าของตอบรับ/ปฏิเสธ, ปิดรับสมัคร
 - หน้าโปรไฟล์, โพสต์ของฉัน (พร้อมจำนวนรอตอบ), ใบสมัครของฉัน
 - LINE ID ของอีกฝ่ายเห็นเฉพาะใบสมัครที่ `accepted` ของโพสต์เดียวกัน
+- แจ้งเตือนมีผู้สมัคร/ตอบรับ/ปฏิเสธ ผ่าน in-app, อีเมล และ LINE (เชื่อมบัญชีผ่าน LINE Login)
+- Rate limit และ logout ที่ revoke token ฝั่ง server
+- Deploy บน Railway แล้ว
 
 ยังไม่ทำในรอบนี้:
 
 - Pagination ของ feed, แก้ไข/ลบโพสต์
-- Notification, chat, admin, รูปโปรไฟล์
-- Rate limit, email verification, password reset
-- Deploy จริงบน server/domain และการทดสอบกับผู้ใช้จริง 3–5 คน
+- Chat, admin, รูปโปรไฟล์
+- Email verification, password reset
+- อีเมลแจ้งเตือนบน Railway (plan ปัจจุบันปิด SMTP)
+- การทดสอบกับผู้ใช้จริง 3–5 คน
 
 ข้อจำกัดถาวร:
 
@@ -71,7 +75,7 @@ Team Finder ทำให้การหาทีมของนักศึก�
 
 ## Evidence on Hand
 
-- API contract จริง 14 endpoint: `docs/api.md`
+- API contract จริง 20 endpoint: `docs/api.md`
 - สถานะที่ตรวจด้วย browser E2E และ smoke test 6 ชุด: `docs/handoff.md`
 - ผู้ใช้ demo: `demo@teamfinder.local` / `Demo12345`
 - ไม่มีโลโก้ รูปโปรไฟล์ หรือภาพประกอบแบรนด์; ห้ามสร้างคำรับรอง ลูกค้า หรือตัวเลขผลลัพธ์ขึ้นเอง
