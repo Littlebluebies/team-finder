@@ -230,10 +230,10 @@ Seed มีหกรายการนี้เสมอและเรียง
 | Field | Required | Rules |
 | --- | --- | --- |
 | `title` | yes | 1–200 characters after trim |
-| `description` | yes | string ยาวอย่างน้อย 1 ตัวอักษร |
+| `description` | yes | string 1–5000 ตัวอักษร |
 | `category` | yes | หนึ่งใน `course` / `contest` / `personal` |
 | `slots` | yes | integer 1–99 |
-| `deadline` | yes | วันที่รูปแบบ `YYYY-MM-DD` |
+| `deadline` | yes | วันที่รูปแบบ `YYYY-MM-DD` ไม่ก่อนวันนี้ (เวลา Asia/Bangkok) |
 | `skill_ids` | yes | non-empty array of unique positive integers; every id must exist in `skill` |
 
 ### Request example
@@ -342,7 +342,7 @@ Seed มีหกรายการนี้เสมอและเรียง
 
 | Field | Required | Rules |
 | --- | --- | --- |
-| `message` | yes | string ยาวอย่างน้อย 1 ตัวอักษร |
+| `message` | yes | string 1–1000 ตัวอักษร |
 
 ### Request example
 
@@ -428,7 +428,9 @@ response เป็น application object รูปแบบเดียวกั
 
 เมื่อจำนวนใบสมัคร `accepted` ถึง `post.slots` ระบบจะเปลี่ยน `post.status` เป็น `closed` ใน transaction เดียวกัน (lock แถว post ไว้ กันการตอบรับพร้อมกันเกินจำนวน)
 
-ตอบรับได้แม้โพสต์ปิดรับสมัครหรือเลยเดดไลน์แล้ว ตราบใดที่ยังมีที่ว่าง; ปฏิเสธได้เสมอ
+เมื่อการตอบรับทำให้ครบ `slots` ใบสมัครอื่นที่ยัง `pending` ของโพสต์นั้นจะถูกเปลี่ยนเป็น `rejected` ใน transaction เดียวกัน และได้แจ้งเตือน `application_rejected`
+
+ตอบรับได้แม้โพสต์ปิดรับสมัครเองหรือเลยเดดไลน์แล้ว ตราบใดที่ยังมีที่ว่าง; ปฏิเสธได้เสมอ
 
 ### Errors
 

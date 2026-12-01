@@ -15,7 +15,7 @@ class Application extends ActiveRecord
     {
         return [
             [['message'], 'required'],
-            ['message', 'string', 'min' => 1],
+            ['message', 'string', 'min' => 1, 'max' => 1000],
         ];
     }
 

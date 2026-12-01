@@ -108,7 +108,7 @@ try {
         'description' => 'ทดสอบ /api/me/posts',
         'category' => 'course',
         'slots' => 2,
-        'deadline' => '2026-12-31',
+        'deadline' => futureDate(),
         'skill_ids' => [1],
     ], $token);
     check($status === 201, 'Setup post did not return 201: ' . json_encode($post));
@@ -158,7 +158,7 @@ try {
         'description' => 'ทดสอบ rejected line_id',
         'category' => 'personal',
         'slots' => 2,
-        'deadline' => '2026-12-31',
+        'deadline' => futureDate(),
         'skill_ids' => [1],
     ], $token);
     check($status === 201, 'Second post did not return 201');

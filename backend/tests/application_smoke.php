@@ -33,7 +33,7 @@ try {
         'description' => 'ทดสอบ application flow',
         'category' => 'course',
         'slots' => 1,
-        'deadline' => '2026-12-31',
+        'deadline' => futureDate(),
         'skill_ids' => [1],
     ];
 
@@ -75,6 +75,12 @@ try {
 
     [$status, $errors] = request('POST', $baseUrl . "/posts/{$postId}/applications", [], $thirdToken);
     check($status === 422, 'Missing message did not return 422');
+
+    [$status, $errors] = request('POST', $baseUrl . "/posts/{$postId}/applications", [
+        'message' => str_repeat('ก', 1001),
+    ], $thirdToken);
+    check($status === 422, 'Over-long message did not return 422');
+    check(in_array('message', array_column($errors, 'field'), true), 'Over-long message error missing');
     check(in_array('message', array_column($errors, 'field'), true), 'Message error missing');
 
     // 403: non-owner cannot read the applicant list.
@@ -142,22 +148,18 @@ try {
     check(isset($detail['owner']['line_id']), 'Accepted applicant did not see owner line_id');
     check($detail['viewer_application']['status'] === 'accepted', 'Accepted viewer status differs');
 
+    // Filling the last slot answers everyone still pending: the third applicant is rejected.
+    [$status, $detail] = request('GET', $baseUrl . "/posts/{$postId}", null, $thirdToken);
+    check($detail['viewer_application']['status'] === 'rejected', 'Pending applicant was not auto-rejected when slots filled');
+    check(!isset($detail['owner']['line_id']), 'Auto-rejected applicant saw owner line_id');
+
     // 409: the only slot is taken, so a second accept must not go through.
     [$status] = request('PATCH', $baseUrl . "/applications/{$thirdApplicationId}", [
         'status' => 'accepted',
     ], $ownerToken);
     check($status === 409, 'Accepting beyond slots did not return 409');
-    [$status, $detail] = request('GET', $baseUrl . "/posts/{$postId}", null, $thirdToken);
-    check($detail['viewer_application']['status'] === 'pending', 'Over-accepted application changed status');
-    check(!isset($detail['owner']['line_id']), 'Over-accepted applicant saw owner line_id');
     [$status, $list] = request('GET', $baseUrl . "/posts/{$postId}/applications", null, $ownerToken);
     check(count(array_filter($list, static fn($a) => $a['status'] === 'accepted')) === 1, 'More accepted than slots');
-
-    // 200: rejecting the leftover applicant on a full post is still allowed.
-    [$status] = request('PATCH', $baseUrl . "/applications/{$thirdApplicationId}", [
-        'status' => 'rejected',
-    ], $ownerToken);
-    check($status === 200, 'Rejecting on a full post did not return 200');
 
     // 422: closed post rejects new applications.
     [$status] = request('POST', $baseUrl . "/posts/{$postId}/applications", [

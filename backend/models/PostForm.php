@@ -22,10 +22,13 @@ class PostForm extends Model
             [['title', 'description', 'category', 'slots', 'deadline', 'skill_ids'], 'required'],
             ['title', 'filter', 'filter' => static fn($value) => is_string($value) ? trim($value) : $value],
             ['title', 'string', 'min' => 1, 'max' => 200],
-            ['description', 'string', 'min' => 1],
+            ['description', 'string', 'min' => 1, 'max' => 5000],
             ['category', 'in', 'range' => ['course', 'contest', 'personal']],
             ['slots', 'integer', 'min' => 1, 'max' => 99],
             ['deadline', 'date', 'format' => 'php:Y-m-d'],
+            // Y-m-d strings compare correctly as strings.
+            ['deadline', 'compare', 'compareValue' => date('Y-m-d'), 'operator' => '>=', 'type' => 'string',
+                'message' => 'Deadline cannot be in the past.'],
             ['skill_ids', 'validateSkills', 'skipOnEmpty' => false],
         ];
     }

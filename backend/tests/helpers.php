@@ -34,6 +34,11 @@ function request($method, $url, $body = null, $token = null) {
     return [$status, json_decode($raw, true), $raw];
 }
 
+// Deadline that stays valid whenever the suite runs (a fixed date silently expires).
+function futureDate($days = 30) {
+    return date('Y-m-d', time() + $days * 86400);
+}
+
 function check($condition, $message) {
     if (!$condition) {
         throw new RuntimeException($message);

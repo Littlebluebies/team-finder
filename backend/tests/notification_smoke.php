@@ -23,7 +23,7 @@ $postPayload = [
     'description' => 'ทดสอบ notification flow',
     'category' => 'course',
     'slots' => 2,
-    'deadline' => '2026-12-31',
+    'deadline' => futureDate(),
     'skill_ids' => [1],
 ];
 

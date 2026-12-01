@@ -105,6 +105,7 @@ class ApplicationController extends Controller
             return $application;
         }
 
+        $autoRejected = [];
         $transaction = Yii::$app->db->beginTransaction();
         try {
             // Lock the post row so two accepts for the same post run one after the other.
@@ -131,6 +132,15 @@ class ApplicationController extends Controller
             if ($status === 'accepted' && $accepted + 1 >= (int)$post->slots) {
                 $post->status = 'closed';
                 $post->save(false);
+
+                // No one else can be accepted now, so answer the rest instead of leaving them pending.
+                $autoRejected = Application::find()
+                    ->where(['post_id' => $post->id, 'status' => 'pending'])
+                    ->all();
+                foreach ($autoRejected as $other) {
+                    $other->status = 'rejected';
+                    $other->save(false, ['status']);
+                }
             }
 
             $transaction->commit();
@@ -145,6 +155,9 @@ class ApplicationController extends Controller
             $application,
             $status === 'accepted' ? Notification::TYPE_ACCEPTED : Notification::TYPE_REJECTED
         );
+        foreach ($autoRejected as $other) {
+            NotificationService::dispatch($other, Notification::TYPE_REJECTED);
+        }
 
         return $application->toApiArray($status === 'accepted');
     }

@@ -1,6 +1,7 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, Navigate, Route, Routes } from 'react-router-dom'
 import { apiFetch, clearToken, getToken, saveToken } from './api/client'
+import { fetchMe } from './api/me'
 import LoginPage from './pages/LoginPage'
 import RegisterPage from './pages/RegisterPage'
 import FeedPage from './pages/FeedPage'
@@ -16,6 +17,16 @@ import LineCallbackPage from './pages/LineCallbackPage'
 export default function App() {
   const [token, setToken] = useState(getToken)
   const [user, setUser] = useState(null)
+
+  // After a reload only the token survives; load the profile so the topbar shows the name.
+  useEffect(() => {
+    if (!token || user) return
+    let active = true
+    fetchMe()
+      .then((profile) => { if (active) setUser(profile) })
+      .catch(() => {})
+    return () => { active = false }
+  }, [token, user])
 
   function handleAuth(result) {
     saveToken(result.token)

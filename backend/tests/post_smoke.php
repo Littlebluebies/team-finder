@@ -47,7 +47,7 @@ try {
         'description' => 'ต้องการคนถ่ายภาพและเขียนคอนเทนต์',
         'category' => 'contest',
         'slots' => 2,
-        'deadline' => '2026-12-31',
+        'deadline' => futureDate(),
         'skill_ids' => [3, 5],
     ];
     [$status, $created] = request('POST', $baseUrl . '/posts', $payload, $token);
@@ -106,7 +106,7 @@ try {
         'description' => 'ต้องการคนเขียนเว็บ',
         'category' => 'personal',
         'slots' => 1,
-        'deadline' => '2026-12-31',
+        'deadline' => futureDate(),
         'skill_ids' => [4],
     ];
     [$status, $second] = request('POST', $baseUrl . '/posts', $secondPayload, $token);
@@ -145,16 +145,30 @@ try {
     // Past deadline: effective status is closed and applications are rejected.
     $expiredPayload = $payload;
     $expiredPayload['title'] = 'โพสต์เลยกำหนด';
-    $expiredPayload['deadline'] = '2020-01-01';
     [$status, $expired] = request('POST', $baseUrl . '/posts', $expiredPayload, $token);
-    check($status === 201, 'Expired post did not return 201');
-    check($expired['status'] === 'closed', 'Expired post status should be closed');
+    check($status === 201, 'Expired post setup did not return 201');
     $postIds[] = $expired['id'];
+    // The API refuses past deadlines, so age the post directly in the DB.
+    Post::updateAll(['deadline' => '2020-01-01'], ['id' => $expired['id']]);
+    [$status, $expired] = request('GET', $baseUrl . '/posts/' . $expired['id'], null, $token);
+    check($expired['status'] === 'closed', 'Expired post status should be closed');
     [$status, $feed] = request('GET', $baseUrl . '/posts', null, $otherToken);
     check($status === 200, 'Feed with expired post did not return 200');
     check(!in_array((int)$expired['id'], array_column($feed, 'id'), true), 'Expired post leaked into default feed');
     [$status] = request('POST', $baseUrl . '/posts/' . $expired['id'] . '/applications', ['message' => 'สายแล้ว'], $otherToken);
     check($status === 422, 'Applying to expired post did not return 422');
+
+    // 422: past deadline and over-long description are refused.
+    $badPayload = $payload;
+    $badPayload['deadline'] = date('Y-m-d', time() - 86400);
+    [$status, $errors] = request('POST', $baseUrl . '/posts', $badPayload, $token);
+    check($status === 422, 'Past deadline did not return 422');
+    check(in_array('deadline', array_column($errors, 'field'), true), 'deadline error missing');
+    $badPayload = $payload;
+    $badPayload['description'] = str_repeat('ก', 5001);
+    [$status, $errors] = request('POST', $baseUrl . '/posts', $badPayload, $token);
+    check($status === 422, 'Over-long description did not return 422');
+    check(in_array('description', array_column($errors, 'field'), true), 'description error missing');
 
     // 404: unknown post id.
     [$status] = request('GET', $baseUrl . '/posts/999999', null, $token);

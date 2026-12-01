@@ -65,7 +65,7 @@ try {
         'description' => 'Schema test',
         'category' => 'course',
         'slots' => 1,
-        'deadline' => '2026-12-31',
+        'deadline' => date('Y-m-d', time() + 30 * 86400),
     ])->execute();
     $postId = (int)$db->lastInsertID;
 

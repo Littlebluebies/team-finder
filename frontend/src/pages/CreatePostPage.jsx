@@ -9,6 +9,12 @@ const initialForm = {
   title: '', description: '', category: 'course', slots: '1', deadline: '',
 }
 
+// Local date (Asia/Bangkok in practice); toISOString would give yesterday before 07:00.
+function todayLocal() {
+  const now = new Date()
+  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`
+}
+
 export default function CreatePostPage() {
   const [form, setForm] = useState(initialForm)
   const [skills, setSkills] = useState([])
@@ -98,6 +104,7 @@ export default function CreatePostPage() {
               value={form.description}
               onChange={update}
               required
+              maxLength={5000}
               aria-invalid={Boolean(fieldErrors.description)}
               aria-describedby={fieldErrors.description ? 'description-error' : undefined}
             />
@@ -142,6 +149,7 @@ export default function CreatePostPage() {
                 type="date"
                 value={form.deadline}
                 onChange={update}
+                min={todayLocal()}
                 required
                 aria-invalid={Boolean(fieldErrors.deadline)}
                 aria-describedby={fieldErrors.deadline ? 'deadline-error' : undefined}

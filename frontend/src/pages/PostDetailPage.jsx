@@ -254,6 +254,7 @@ export default function PostDetailPage() {
                       value={formMessage}
                       onChange={(event) => setFormMessage(event.target.value)}
                       required
+                      maxLength={1000}
                     />
                     {formError && <span className="field-error">{formError}</span>}
                   </label>
