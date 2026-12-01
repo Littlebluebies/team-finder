@@ -5,21 +5,31 @@ $local = is_file(__DIR__ . '/notifications-local.php')
     : [];
 
 // Environment variables (deployment) sit between defaults and the local file.
-$env = array_filter([
-    'app_url' => getenv('APP_URL') ?: null,
-    'dry_run' => getenv('DRY_RUN') !== false ? getenv('DRY_RUN') !== '' && getenv('DRY_RUN') !== 'false' : null,
-    'mail' => [
-        'dsn' => getenv('MAIL_DSN') ?: null,
-        'from' => getenv('MAIL_FROM') ?: null,
-        'from_name' => getenv('MAIL_FROM_NAME') ?: null,
-    ],
-    'line' => [
-        'channel_id' => getenv('LINE_CHANNEL_ID') ?: null,
-        'channel_secret' => getenv('LINE_CHANNEL_SECRET') ?: null,
-        'access_token' => getenv('LINE_ACCESS_TOKEN') ?: null,
-        'redirect_uri' => getenv('LINE_REDIRECT_URI') ?: null,
-    ],
-]);
+// Unset or empty variables are left out so they never replace a default with null.
+$env = [];
+$set = static function (array $path, $name) use (&$env) {
+    $value = getenv($name);
+    if ($value === false || $value === '') {
+        return;
+    }
+    if ($path === ['dry_run']) {
+        $value = !in_array(strtolower($value), ['false', '0'], true);
+    }
+    $ref = &$env;
+    foreach ($path as $key) {
+        $ref = &$ref[$key];
+    }
+    $ref = $value;
+};
+$set(['app_url'], 'APP_URL');
+$set(['dry_run'], 'DRY_RUN');
+$set(['mail', 'dsn'], 'MAIL_DSN');
+$set(['mail', 'from'], 'MAIL_FROM');
+$set(['mail', 'from_name'], 'MAIL_FROM_NAME');
+$set(['line', 'channel_id'], 'LINE_CHANNEL_ID');
+$set(['line', 'channel_secret'], 'LINE_CHANNEL_SECRET');
+$set(['line', 'access_token'], 'LINE_ACCESS_TOKEN');
+$set(['line', 'redirect_uri'], 'LINE_REDIRECT_URI');
 
 return array_replace_recursive([
     'app_url' => 'http://localhost:5173',
