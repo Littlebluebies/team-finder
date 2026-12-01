@@ -83,7 +83,7 @@ class NotificationService
         }
 
         try {
-            $sent = Yii::$app->mailer
+            $sent = self::sendWithTimeout(Yii::$app->mailer
                 ->compose(['html' => 'notification'], [
                     'notification' => $notification,
                     'application' => $application,
@@ -93,8 +93,7 @@ class NotificationService
                 ])
                 ->setFrom([$config['mail']['from'] => $config['mail']['from_name']])
                 ->setTo($recipient->email)
-                ->setSubject(self::subject($notification->type, $post->title))
-                ->send();
+                ->setSubject(self::subject($notification->type, $post->title)));
 
             if ($sent) {
                 $notification->email_sent_at = date('Y-m-d H:i:s');
@@ -108,6 +107,20 @@ class NotificationService
             $notification->email_error = mb_substr($exception->getMessage(), 0, 255);
             $notification->save(false, ['email_error']);
             Yii::error('Notification email failed: ' . $exception->getMessage(), 'notification');
+        }
+    }
+
+    /**
+     * Symfony's SMTP socket waits default_socket_timeout (60s) to connect, longer than nginx waits
+     * for the API, so a blocked SMTP port turned a saved application into a failed request.
+     */
+    public static function sendWithTimeout($message, $seconds = 5)
+    {
+        $previous = ini_set('default_socket_timeout', (string)$seconds);
+        try {
+            return $message->send();
+        } finally {
+            ini_set('default_socket_timeout', $previous);
         }
     }
 
