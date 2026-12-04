@@ -37,16 +37,17 @@ try {
     [$status, $profile] = request('GET', $baseUrl . '/me', null, $token);
     check($status === 200, 'GET /me did not return 200: ' . json_encode($profile));
     check((int)$profile['id'] === $userId, 'GET /me id differs');
-    check($profile['line_id'] === 'smoke.test', 'GET /me line_id differs');
+    check($profile['line_id'] === $user['user']['line_id'], 'GET /me line_id differs');
     check(array_column($profile['skills'], 'id') === [1, 2], 'GET /me skills differ');
 
     // 200: update profile and replace skills in one transaction.
+    $newLineId = 'updated.' . bin2hex(random_bytes(6));
     [$status, $updated] = request('PUT', $baseUrl . '/me', [
         'display_name' => 'Updated Name',
         'faculty' => 'คณะวิศวกรรมศาสตร์',
         'major' => 'Updated Major',
         'year' => 4,
-        'line_id' => 'updated.line',
+        'line_id' => $newLineId,
         'bio' => 'hello bio',
         'skill_ids' => [3, 4],
     ], $token);
@@ -54,7 +55,7 @@ try {
     check($updated['display_name'] === 'Updated Name', 'PUT /me display_name differs');
     check((int)$updated['year'] === 4, 'PUT /me year differs');
     check($updated['faculty'] === 'คณะวิศวกรรมศาสตร์', 'PUT /me faculty differs');
-    check($updated['line_id'] === 'updated.line', 'PUT /me line_id differs');
+    check($updated['line_id'] === $newLineId, 'PUT /me line_id differs');
     check($updated['bio'] === 'hello bio', 'PUT /me bio differs');
     check(array_column($updated['skills'], 'id') === [3, 4], 'PUT /me skills differ');
 
@@ -83,6 +84,21 @@ try {
     ], $token);
     check($status === 422, 'Unknown skill did not return 422');
     check(in_array('skill_ids', array_column($errors, 'field'), true), 'skill_ids error missing');
+
+    // 422: another account's LINE ID (any letter case) is taken.
+    [$status, $errors] = request('PUT', $baseUrl . '/me', [
+        'display_name' => 'x', 'faculty' => 'คณะเทคโนโลยีสื่อสารมวลชน', 'major' => 'm',
+        'year' => 2, 'line_id' => strtoupper($other['user']['line_id']), 'skill_ids' => [1],
+    ], $token);
+    check($status === 422, 'Taken LINE ID did not return 422');
+    check(in_array('line_id', array_column($errors, 'field'), true), 'line_id error missing');
+
+    // 200: keeping your own LINE ID is fine.
+    [$status, $kept] = request('PUT', $baseUrl . '/me', [
+        'display_name' => 'Updated Name', 'faculty' => 'คณะวิศวกรรมศาสตร์', 'major' => 'Updated Major',
+        'year' => 4, 'line_id' => $newLineId, 'skill_ids' => [3, 4],
+    ], $token);
+    check($status === 200, 'Keeping own LINE ID did not return 200: ' . json_encode($kept));
 
     // 422: faculty must come from the RMUTT list; year stops at 5 (ปี 5 ขึ้นไป).
     [$status, $errors] = request('PUT', $baseUrl . '/me', [

@@ -22,7 +22,7 @@ $form->load([
     'faculty' => 'คณะเทคโนโลยีสื่อสารมวลชน',
     'major' => 'Test',
     'year' => 3,
-    'line_id' => 'model.smoke',
+    'line_id' => $lineId = 'model.' . bin2hex(random_bytes(6)),
     'skill_ids' => [1, 2],
 ], '');
 
@@ -52,10 +52,11 @@ try {
         'faculty' => 'คณะเทคโนโลยีสื่อสารมวลชน',
         'major' => 'Test',
         'year' => 2,
-        'line_id' => 'duplicate',
+        'line_id' => strtoupper($lineId),
         'skill_ids' => [1],
     ], '');
     check($duplicate->register() === null && $duplicate->hasErrors('email'), 'Duplicate email was accepted');
+    check($duplicate->hasErrors('line_id'), 'Duplicate LINE ID (other case) was accepted');
 
     echo "Auth model smoke test passed\n";
 } finally {

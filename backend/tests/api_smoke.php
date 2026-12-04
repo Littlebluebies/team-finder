@@ -23,7 +23,7 @@ $payload = [
     'faculty' => 'คณะเทคโนโลยีสื่อสารมวลชน',
     'major' => 'Test',
     'year' => 3,
-    'line_id' => 'api.smoke',
+    'line_id' => 'api.' . bin2hex(random_bytes(6)),
     'skill_ids' => [1, 2],
 ];
 $userId = null;

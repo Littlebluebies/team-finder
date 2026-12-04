@@ -29,7 +29,7 @@ function signUp($baseUrl) {
         'faculty' => 'คณะเทคโนโลยีสื่อสารมวลชน',
         'major' => 'Test',
         'year' => 2,
-        'line_id' => 'verify.test',
+        'line_id' => 'verify.' . bin2hex(random_bytes(6)),
         'skill_ids' => [1],
     ]);
     check($status === 201, 'Register did not return 201: ' . json_encode($result));

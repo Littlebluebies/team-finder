@@ -16,6 +16,8 @@ class ProfileForm extends Model
     public $line_id;
     public $bio;
     public $skill_ids = [];
+    /** Set by update() so the LINE ID check skips the user's own row. */
+    public $userId;
 
     public function rules()
     {
@@ -30,6 +32,8 @@ class ProfileForm extends Model
             // 5 = ปี 5 ขึ้นไป
             ['year', 'integer', 'min' => 1, 'max' => 5],
             ['line_id', 'string', 'max' => 50],
+            ['line_id', 'unique', 'targetClass' => User::class, 'targetAttribute' => 'line_id',
+                'filter' => fn($query) => $query->andWhere(['<>', 'id', (int)$this->userId]), 'message' => 'LINE ID นี้มีบัญชีอื่นใช้อยู่แล้ว'],
             ['bio', 'string', 'max' => 2000],
             ['skill_ids', 'validateSkills', 'skipOnEmpty' => false],
         ];
@@ -37,6 +41,7 @@ class ProfileForm extends Model
 
     public function update(User $user)
     {
+        $this->userId = $user->id;
         if (!$this->validate()) {
             return null;
         }

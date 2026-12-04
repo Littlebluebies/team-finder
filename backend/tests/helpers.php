@@ -54,7 +54,7 @@ function registerUser($baseUrl, $skills = [1, 2]) {
         'faculty' => 'คณะเทคโนโลยีสื่อสารมวลชน',
         'major' => 'Test',
         'year' => 3,
-        'line_id' => 'smoke.test',
+        'line_id' => 'smoke.' . bin2hex(random_bytes(6)),
         'skill_ids' => $skills,
     ]);
     check($status === 201, 'Register did not return 201: ' . json_encode($result));

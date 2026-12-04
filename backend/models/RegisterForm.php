@@ -39,6 +39,7 @@ class RegisterForm extends Model
             // 5 = ปี 5 ขึ้นไป
             ['year', 'integer', 'min' => 1, 'max' => 5],
             ['line_id', 'string', 'max' => 50],
+            ['line_id', 'unique', 'targetClass' => User::class, 'targetAttribute' => 'line_id', 'message' => 'LINE ID นี้มีบัญชีอื่นใช้อยู่แล้ว'],
             ['skill_ids', 'validateSkills', 'skipOnEmpty' => false],
         ];
     }
