@@ -13,6 +13,7 @@ import MyApplicationsPage from './pages/MyApplicationsPage'
 import NotificationBadge from './components/NotificationBadge'
 import NotificationsPage from './pages/NotificationsPage'
 import LineCallbackPage from './pages/LineCallbackPage'
+import VerifyEmailPage from './pages/VerifyEmailPage'
 
 export default function App() {
   const [token, setToken] = useState(getToken)
@@ -63,6 +64,13 @@ export default function App() {
           </div>
         </header>
       )}
+      {token && user && !user.email_verified && (
+        <div className="shell">
+          <div className="alert" role="status">
+            ยืนยันอีเมลก่อนโพสต์หาทีมหรือสมัครเข้าทีม — <Link to="/verify-email">กรอกรหัสยืนยัน</Link>
+          </div>
+        </div>
+      )}
       <Routes>
         <Route path="/" element={token ? <FeedPage /> : <Navigate to="/login" replace />} />
         <Route path="/posts/new" element={token ? <CreatePostPage /> : <Navigate to="/login" replace />} />
@@ -71,6 +79,7 @@ export default function App() {
         <Route path="/me/posts" element={token ? <MyPostsPage /> : <Navigate to="/login" replace />} />
         <Route path="/me/applications" element={token ? <MyApplicationsPage /> : <Navigate to="/login" replace />} />
         <Route path="/me/notifications" element={token ? <NotificationsPage /> : <Navigate to="/login" replace />} />
+        <Route path="/verify-email" element={token ? <VerifyEmailPage user={user} onVerified={setUser} /> : <Navigate to="/login" replace />} />
         <Route path="/line/callback" element={token ? <LineCallbackPage /> : <Navigate to="/login" replace />} />
         <Route path="/login" element={token ? <Navigate to="/" replace /> : <LoginPage onAuth={handleAuth} />} />
         <Route path="/register" element={token ? <Navigate to="/" replace /> : <RegisterPage onAuth={handleAuth} />} />

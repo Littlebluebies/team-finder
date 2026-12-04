@@ -6,6 +6,7 @@ use Yii;
 use app\models\Application;
 use app\models\Post;
 use app\models\ProfileForm;
+use app\services\EmailVerification;
 use yii\filters\auth\HttpBearerAuth;
 use yii\filters\VerbFilter;
 use yii\rest\Controller;
@@ -27,6 +28,8 @@ class MeController extends Controller
                 'update' => ['PUT'],
                 'posts' => ['GET'],
                 'applications' => ['GET'],
+                'email-code' => ['POST'],
+                'verify-email' => ['POST'],
             ],
         ];
         return $behaviors;
@@ -35,6 +38,19 @@ class MeController extends Controller
     public function actionView()
     {
         return Yii::$app->user->getIdentity()->toAuthArray();
+    }
+
+    public function actionEmailCode()
+    {
+        EmailVerification::sendCode(Yii::$app->user->getIdentity());
+        return ['sent' => true, 'resend_after' => EmailVerification::RESEND_AFTER];
+    }
+
+    public function actionVerifyEmail()
+    {
+        $user = Yii::$app->user->getIdentity();
+        EmailVerification::verify($user, Yii::$app->request->getBodyParam('code'));
+        return $user->toAuthArray();
     }
 
     public function actionUpdate()

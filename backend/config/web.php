@@ -54,6 +54,8 @@ return [
                 'PUT api/me' => 'me/update',
                 'GET api/me/posts' => 'me/posts',
                 'GET api/me/applications' => 'me/applications',
+                'POST api/me/email/code' => 'me/email-code',
+                'POST api/me/email/verify' => 'me/verify-email',
                 'GET api/notifications' => 'notification/index',
                 'PATCH api/notifications' => 'notification/update',
                 'GET api/me/line/authorize-url' => 'line/authorize-url',

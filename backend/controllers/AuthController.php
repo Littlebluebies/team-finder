@@ -3,6 +3,8 @@
 namespace app\controllers;
 
 use Yii;
+use app\models\User;
+use app\services\EmailVerification;
 use app\models\LoginForm;
 use app\models\RegisterForm;
 use yii\filters\auth\HttpBearerAuth;
@@ -39,6 +41,13 @@ class AuthController extends Controller
         $result = $form->register();
         if ($result === null) {
             return $form;
+        }
+
+        // Best effort: the user can ask for another code from the site if this one fails.
+        try {
+            EmailVerification::sendCode(User::findOne($result['user']['id']));
+        } catch (\Throwable $exception) {
+            Yii::warning('Sign-up email code not sent: ' . $exception->getMessage(), 'email-verification');
         }
 
         Yii::$app->response->statusCode = 201;

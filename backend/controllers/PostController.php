@@ -3,6 +3,7 @@
 namespace app\controllers;
 
 use Yii;
+use app\services\EmailVerification;
 use app\models\Post;
 use app\models\PostForm;
 use yii\filters\auth\HttpBearerAuth;
@@ -116,6 +117,7 @@ class PostController extends Controller
     {
         $form = new PostForm();
         $form->load(Yii::$app->request->getBodyParams(), '');
+        EmailVerification::requireVerified(Yii::$app->user->getIdentity());
         $post = $form->create(Yii::$app->user->getIdentity());
         if ($post === null) {
             return $form;

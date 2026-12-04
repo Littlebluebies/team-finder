@@ -70,6 +70,7 @@ class User extends ActiveRecord implements IdentityInterface
         return [
             'id' => (int)$this->id,
             'email' => $this->email,
+            'email_verified' => $this->email_verified_at !== null,
             'display_name' => $this->display_name,
             'faculty' => $this->faculty,
             'major' => $this->major,

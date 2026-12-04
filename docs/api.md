@@ -30,6 +30,8 @@ Source of truth สำหรับ API ที่ implement แล้ว หา�
 | PUT | `/api/me` | ต้อง (Bearer token) |
 | GET | `/api/me/posts` | ต้อง (Bearer token) |
 | GET | `/api/me/applications` | ต้อง (Bearer token) |
+| POST | `/api/me/email/code` | ต้อง (Bearer token) |
+| POST | `/api/me/email/verify` | ต้อง (Bearer token) |
 
 ## Authentication และ token
 
@@ -558,6 +560,28 @@ response เป็น user object รูปแบบเดียวกับข�
 ### Errors
 
 - `401` — ขาด header, token ผิด หรือ token หมดอายุ
+
+## 18. Email verification
+
+ผู้ใช้ทุกคน (รวมบัญชีที่มีก่อนฟีเจอร์นี้) เริ่มที่ `email_verified: false` ใน user object; ระหว่างนั้นดูกระดานได้ แต่ `POST /api/posts` และ `POST /api/posts/{id}/applications` ตอบ `403 Forbidden` (`Verify your email before posting or applying.`)
+
+`POST /api/auth/register` ส่งรหัสให้อัตโนมัติ (ถ้าส่งไม่สำเร็จ การสมัครยังสำเร็จ ขอรหัสใหม่ได้)
+
+### `POST /api/me/email/code`
+
+สร้างรหัส 6 หลัก อายุ 15 นาที เก็บเฉพาะ SHA-256 แล้วส่งทางอีเมล (`dry_run` = ไม่ส่ง แต่เขียนรหัสลง `runtime/logs/app.log` สำหรับ dev)
+
+- `200 OK` — `{ "sent": true, "resend_after": 60 }`
+- `409 Conflict` — ยืนยันแล้ว
+- `429 Too Many Requests` — ขอซ้ำภายใน 60 วินาที
+- `503 Service Unavailable` — ไม่ได้ตั้ง `MAIL_DSN` หรือส่งไม่สำเร็จ (ขอใหม่ได้ทันที)
+
+### `POST /api/me/email/verify`
+
+Body: `{ "code": "123456" }`
+
+- `200 OK` — user object (`email_verified: true`); เรียกซ้ำหลังยืนยันแล้วก็ได้ 200
+- `400 Bad Request` — รหัสผิด, หมดอายุ, หรือผิดครบ 5 ครั้ง (ต้องขอรหัสใหม่)
 
 ## Error formats และ status codes
 

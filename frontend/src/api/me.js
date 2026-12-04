@@ -15,3 +15,11 @@ export function fetchMyPosts() {
 export function fetchMyApplications() {
   return apiFetch('/me/applications', { auth: true })
 }
+
+export function sendEmailCode() {
+  return apiFetch('/me/email/code', { method: 'POST', auth: true })
+}
+
+export function verifyEmail(code) {
+  return apiFetch('/me/email/verify', { method: 'POST', body: { code }, auth: true })
+}

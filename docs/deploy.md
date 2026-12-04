@@ -34,7 +34,8 @@ Frontend กับ API อยู่ origin เดียวกัน จึงไ
 
    - `LINE_CHANNEL_ID` / `LINE_CHANNEL_SECRET`: channel แบบ **LINE Login** → Basic settings
    - `LINE_ACCESS_TOKEN`: channel แบบ **Messaging API** ของ OA → Messaging API → Channel access token (long-lived) → Issue
-   - **ไม่ต้องใส่ `MAIL_DSN`** บน plan Free/Trial/Hobby: Railway ปิด outbound SMTP ทุก port; ถ้าใส่ แต่ละแจ้งเตือนจะรอ connect 5 วินาทีแล้วบันทึก `email_error` (in-app และ LINE ยังทำงาน) — ต้องการอีเมลให้ใช้ plan Pro หรือบริการอีเมลแบบ HTTPS API
+   - **อีเมล (รหัสยืนยัน + แจ้งเตือน):** plan Free/Trial/Hobby ปิด SMTP ทุก port จึงใช้ Brevo ผ่าน HTTPS API (ฟรี 300 ฉบับ/วัน): `MAIL_DSN=brevo+api://API_KEY@default` และ `MAIL_FROM` = อีเมลผู้ส่งที่ยืนยันใน Brevo แล้ว (package `symfony/brevo-mailer` อยู่ใน `composer.json`). ห้ามใช้ `smtp://` — จะรอ connect 5 วินาทีแล้วล้มทุกครั้ง
+   - **ไม่มี `MAIL_DSN` = ไม่มีใครยืนยันอีเมลได้ = โพสต์/สมัครไม่ได้ทั้งระบบ** — deploy ฟีเจอร์ยืนยันอีเมลพร้อมตั้ง `MAIL_DSN` เท่านั้น
    - ไม่ได้ใส่ตัวไหน = ใช้ค่า default; LINE ไม่ครบ ปุ่มเชื่อม LINE จะตอบ 503 "LINE login is not configured."
 5. กด **Deploy** — entrypoint จะ migrate schema ให้เอง (log ต้องมี `Migrated up successfully` และ `fpm is running`)
 6. LINE Developers Console:

@@ -64,7 +64,7 @@ export default function CreatePostPage() {
     } catch (error) {
       if (error instanceof ApiError) {
         setFieldErrors(getFieldErrors(error))
-        setMessage(error.message)
+        setMessage(error.status === 403 ? 'ยืนยันอีเมลก่อนจึงจะโพสต์ได้ (ดูแถบด้านบน)' : error.message)
       } else {
         setMessage('เชื่อมต่อเซิร์ฟเวอร์ไม่ได้ กรุณาตรวจว่า backend กำลังรันอยู่')
       }

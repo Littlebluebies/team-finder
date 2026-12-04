@@ -3,6 +3,7 @@
 namespace app\controllers;
 
 use Yii;
+use app\services\EmailVerification;
 use app\models\Application;
 use app\models\Notification;
 use app\services\NotificationService;
@@ -39,6 +40,7 @@ class ApplicationController extends Controller
     {
         $post = $this->findPost($id);
         $user = Yii::$app->user->getIdentity();
+        EmailVerification::requireVerified($user);
 
         $application = new Application();
         $application->post_id = $post->id;

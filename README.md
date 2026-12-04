@@ -116,6 +116,7 @@ php tests/notification_smoke.php   # ต้องตั้ง dry_run => true
 php tests/config_env_smoke.php     # ไม่ต้องมี DB/server
 php tests/mail_timeout_smoke.php   # ไม่ต้องมี DB/server
 php tests/feed_queries_smoke.php   # ต้องมี DB ไม่ต้องมี server
+php tests/email_verification_smoke.php   # ต้องตั้ง dry_run => true
 ```
 
 `api_smoke.php` รับ `API_URL` ได้ แต่ยอมให้ยิงเฉพาะ host `localhost`, `127.0.0.1`, `::1` เท่านั้น
@@ -138,7 +139,7 @@ npm run build
 
 ## เอกสารเพิ่มเติม
 
-- [`docs/api.md`](docs/api.md) — source of truth ของ request/response/error ทั้ง 21 endpoint
+- [`docs/api.md`](docs/api.md) — source of truth ของ request/response/error ทั้ง 23 endpoint
 - [`docs/deploy.md`](docs/deploy.md) — ขั้นตอน deploy production พร้อม Nginx/PHP-FPM/HTTPS
 - [`docs/handoff.md`](docs/handoff.md) — สิ่งที่ implement แล้ว, ผลตรวจจริง, ข้อจำกัด, งานถัดไป
 

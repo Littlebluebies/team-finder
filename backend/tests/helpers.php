@@ -58,5 +58,10 @@ function registerUser($baseUrl, $skills = [1, 2]) {
         'skill_ids' => $skills,
     ]);
     check($status === 201, 'Register did not return 201: ' . json_encode($result));
+    // Posting/applying needs a verified email; email_verification_smoke covers the real flow.
+    Yii::$app->db->createCommand()
+        ->update('user', ['email_verified_at' => date('Y-m-d H:i:s')], ['id' => $result['user']['id']])
+        ->execute();
+    $result['user']['email_verified'] = true;
     return $result;
 }

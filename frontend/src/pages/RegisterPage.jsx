@@ -58,7 +58,7 @@ export default function RegisterPage({ onAuth }) {
     try {
       const result = await register({ ...form, year: Number(form.year), skill_ids: selectedSkills })
       onAuth(result)
-      navigate('/')
+      navigate('/verify-email')
     } catch (error) {
       if (error instanceof ApiError) {
         setFieldErrors(getFieldErrors(error))
