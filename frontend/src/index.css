@@ -194,6 +194,11 @@ input, textarea { caret-color: var(--ink); }
   background: var(--page);
   border: 1px solid var(--rule);
 }
+.verify-banner {
+  width: min(calc(100% - 32px), 980px);
+  margin: clamp(16px, 3vw, 32px) auto 0;
+}
+.verify-banner .alert { margin: 0; }
 .page-head {
   display: flex;
   align-items: flex-end;

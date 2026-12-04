@@ -65,7 +65,7 @@ export default function App() {
         </header>
       )}
       {token && user && !user.email_verified && (
-        <div className="shell">
+        <div className="verify-banner">
           <div className="alert" role="status">
             ยืนยันอีเมลก่อนโพสต์หาทีมหรือสมัครเข้าทีม — <Link to="/verify-email">กรอกรหัสยืนยัน</Link>
           </div>
