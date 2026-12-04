@@ -4,6 +4,8 @@
   "type": "project",
   "require": {
     "php": ">=8.2",
+    "symfony/brevo-mailer": "^7.4",
+    "symfony/http-client": "^7.4",
     "yiisoft/yii2": "~2.0.53",
     "yiisoft/yii2-symfonymailer": "^2.0"
   },
