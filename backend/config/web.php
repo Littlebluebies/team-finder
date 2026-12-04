@@ -11,6 +11,20 @@ if ($notifications['mail']['dsn'] !== '') {
     $mailer['transport'] = ['dsn' => $notifications['mail']['dsn']];
 }
 
+$logTargets = [
+    ['class' => yii\log\FileTarget::class, 'levels' => ['error', 'warning']],
+];
+if (getenv('LOG_TO_STDERR')) {
+    // Docker/Railway only shows stdout/stderr, not runtime/logs/app.log.
+    $logTargets[] = [
+        'class' => yii\log\FileTarget::class,
+        'levels' => ['error', 'warning'],
+        'logFile' => '/proc/self/fd/2',
+        'enableRotation' => false,
+        'logVars' => [],
+    ];
+}
+
 return [
     'id' => 'team-finder-api',
     'basePath' => dirname(__DIR__),
@@ -63,14 +77,7 @@ return [
                 'DELETE api/me/line' => 'line/unlink',
             ],
         ],
-        'log' => [
-            'targets' => [
-                [
-                    'class' => yii\log\FileTarget::class,
-                    'levels' => ['error', 'warning'],
-                ],
-            ],
-        ],
+        'log' => ['targets' => $logTargets],
     ],
     'params' => [
         'notifications' => $notifications,

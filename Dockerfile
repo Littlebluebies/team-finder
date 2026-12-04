@@ -27,7 +27,8 @@ RUN chmod +x /entrypoint.sh \
     && mkdir -p /app/backend/runtime /app/backend/web/assets \
     && chown -R www-data:www-data /app/backend/runtime /app/backend/web/assets
 
-ENV APP_URL="" \
+ENV LOG_TO_STDERR="1" \
+    APP_URL="" \
     DRY_RUN="false" \
     MAIL_DSN="" \
     MAIL_FROM="" \
